@@ -1,0 +1,2145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AUBERGE RiskOS | Supplier Due Diligence &amp; Risk Intelligence Platform</title>
+<meta name="description" content="Enterprise supplier due diligence and risk assessment dashboard for procurement teams.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  --bg:#F4F1EA;--side:#DDE6EE;--side-bd:#C4D2DF;--side-hover:#ECF2F8;--nav:#fff;--card:#fff;--el:#F9F7F2;
+  --tx:#292820;--tx2:#6E737B;--ac:#7A5E35;--ac-tx:#FAF7F2;--ac2:#5B8472;--bd:#E3DED3;
+  --low:#3F7050;--med:#8A600D;--high:#A8472F;
+  --sh:0 6px 18px rgba(31,42,56,.08),0 2px 5px rgba(31,42,56,.05);
+  --sh-hover:0 14px 30px rgba(31,42,56,.15),0 4px 10px rgba(122,94,53,.22);
+  --glass:rgba(255,255,255,.65);color-scheme:light
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --bg:#0D121A;--side:#080C12;--side-bd:#1F2B3D;--side-hover:#172232;--nav:#101723;--card:#16202E;--el:#1E2A3C;
+    --tx:#F2F5F9;--tx2:#9BA7BA;--ac:#D4AF6A;--ac-tx:#17150f;--ac2:#68B89B;--bd:#28364A;
+    --low:#7BC49A;--med:#E0B262;--high:#E0826D;
+    --sh:0 10px 26px rgba(0,0,0,.48),0 2px 8px rgba(0,0,0,.32);
+    --sh-hover:0 16px 36px rgba(0,0,0,.64),0 0 0 1px color-mix(in srgb,var(--ac) 38%,transparent);
+    --glass:rgba(26,38,56,.58);
+    color-scheme:dark
+  }
+}
+:root[data-theme=dark]{
+  --bg:#0D121A;--side:#080C12;--side-bd:#1F2B3D;--side-hover:#172232;--nav:#101723;--card:#16202E;--el:#1E2A3C;
+  --tx:#F2F5F9;--tx2:#9BA7BA;--ac:#D4AF6A;--ac-tx:#17150f;--ac2:#68B89B;--bd:#28364A;
+  --low:#7BC49A;--med:#E0B262;--high:#E0826D;
+  --sh:0 10px 26px rgba(0,0,0,.48),0 2px 8px rgba(0,0,0,.32);
+  --sh-hover:0 16px 36px rgba(0,0,0,.64),0 0 0 1px color-mix(in srgb,var(--ac) 38%,transparent);
+  --glass:rgba(26,38,56,.58);
+  color-scheme:dark
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{
+  font:14px/1.45 Inter,Manrope,system-ui,sans-serif;
+  background:var(--bg);color:var(--tx);
+  transition:background .25s,color .25s;
+  overflow-x:hidden;
+}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.app{display:flex;height:100%}
+aside{width:236px;background:var(--side);border-right:1px solid var(--side-bd);display:flex;flex-direction:column;padding:14px 10px;transition:width .2s,transform .2s,background .25s;flex:none;overflow:hidden;z-index:20}
+aside.c{width:60px}
+aside.c .lb,aside.c .gh{display:none}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 14px;font-family:Georgia,serif;font-size:17px;white-space:nowrap}
+.logo{width:26px;height:26px;border-radius:8px;background:var(--ac);flex:none;display:grid;place-items:center;color:var(--ac-tx);font-weight:700;font-size:13px;transition:transform .35s cubic-bezier(.22,1.4,.36,1),box-shadow .3s}
+.brand:hover .logo,.lg-card:hover .logo{transform:rotate(-8deg) scale(1.1);box-shadow:0 4px 12px color-mix(in srgb,var(--ac) 45%,transparent)}
+.gh{font-size:11px;color:var(--tx2);padding:12px 10px 4px;text-transform:uppercase;letter-spacing:.6px}
+.nv{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;background:none;border-radius:8px;color:var(--tx2);text-align:left;position:relative;white-space:nowrap;transition:background .18s,color .18s,transform .18s,box-shadow .18s}
+.nv:hover{background:var(--side-hover);color:var(--tx);transform:translateX(4px)}
+.nv:hover svg{transform:scale(1.14) rotate(-4deg)}
+.nv.on{background:var(--side-hover);color:var(--tx);font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.nv.on:before{content:"";position:absolute;left:-10px;top:8px;bottom:8px;width:3px;border-radius:3px;background:var(--ac);animation:navBarIn .3s cubic-bezier(.22,1.4,.36,1)}
+@keyframes navBarIn{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.nv svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.sp{flex:1}
+main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+header{display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--nav);border-bottom:1px solid var(--bd);position:relative;z-index:5;animation:headerDrop .38s ease-out}
+@keyframes headerDrop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+header h1{font-size:16px;font-weight:600}
+.bc{font-size:12px;color:var(--tx2);animation:fadeInSoft .4s ease both}
+.ib{width:34px;height:34px;border:1px solid var(--bd);background:var(--card);border-radius:8px;display:grid;place-items:center;position:relative;transition:transform .2s,background .2s,border-color .2s,box-shadow .2s}
+.ib:hover{background:var(--el);transform:translateY(-2px);border-color:var(--ac);box-shadow:0 4px 10px rgba(0,0,0,.1)}
+.ib:hover svg{animation:iconWiggle .45s ease}
+@keyframes iconWiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(10deg)}}
+.srch{flex:1;max-width:300px;margin-left:auto;transition:max-width .25s ease,box-shadow .2s ease}
+.srch:focus{max-width:340px}
+section#pg{flex:1;overflow:auto;padding:20px;position:relative}
+input,select,textarea{background:var(--el);border:1px solid var(--bd);border-radius:8px;padding:7px 10px;width:100%;transition:border-color .2s,box-shadow .2s,transform .18s,background .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 18%,transparent)}
+input[type=range]{padding:0;accent-color:var(--ac);cursor:pointer}
+input[type=range]:hover{transform:scaleY(1.08)}
+label{font-size:12px;color:var(--tx2);display:block;margin-bottom:4px;transition:color .2s}
+.card{
+  background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;
+  box-shadow:var(--sh);
+  transition:transform .26s cubic-bezier(.22,1,.36,1),box-shadow .26s ease,border-color .26s ease;
+  animation:cardPopIn .48s cubic-bezier(.22,1,.36,1) both;
+}
+.card:hover{
+  transform:translateY(-4px);
+  box-shadow:var(--sh-hover);
+  border-color:color-mix(in srgb,var(--ac) 45%,var(--bd));
+}
+.bento>.card:nth-child(2),.g2>.card:nth-child(2),.g3>.card:nth-child(2){animation-delay:.05s}
+.bento>.card:nth-child(3),.g3>.card:nth-child(3){animation-delay:.1s}
+.bento>.card:nth-child(4),.g3>.card:nth-child(4){animation-delay:.14s}
+.bento>.card:nth-child(5),.g3>.card:nth-child(5){animation-delay:.18s}
+.bento>.card:nth-child(6),.g3>.card:nth-child(6){animation-delay:.22s}
+.bento>.card:nth-child(n+7){animation-delay:.26s}
+@keyframes cardPopIn{
+  0%{opacity:0;transform:translateY(14px) scale(.975)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+.card h3{font-size:14px;font-weight:600;margin-bottom:10px}
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+.s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+.kpi{display:flex;flex-direction:column;gap:2px}
+.kpi b{font-size:30px;font-weight:600;letter-spacing:-.5px;display:inline-block;animation:numPop .55s cubic-bezier(.22,1.4,.36,1) both}
+@keyframes numPop{from{opacity:0;transform:translateY(8px) scale(.88)}to{opacity:1;transform:translateY(0) scale(1)}}
+.kpi span{color:var(--tx2);font-size:12px}
+.kpi i{font-style:normal;font-size:12px;color:var(--ac2)}
+.btn{border:1px solid var(--bd);background:var(--card);border-radius:8px;padding:7px 12px;transition:background .18s,transform .18s cubic-bezier(.22,1.4,.36,1),box-shadow .18s,border-color .18s;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;position:relative;overflow:hidden}
+.btn:hover:not(:disabled){background:var(--el);transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.1);border-color:color-mix(in srgb,var(--ac) 50%,var(--bd))}
+.btn:active:not(:disabled){transform:scale(.96)}
+.btn.p{background:var(--ac);border-color:var(--ac);color:var(--ac-tx);font-weight:600}
+.btn.p:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.32) 50%,transparent 75%);transform:translateX(-120%);transition:transform .55s ease}
+.btn.p:hover:not(:disabled):after{transform:translateX(120%)}
+.btn.p:hover:not(:disabled){filter:brightness(1.06)}
+.btn.d{border-color:var(--high);color:var(--high)}
+.btn.sm{padding:4px 9px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chip{display:inline-flex;gap:4px;align-items:center;padding:2px 8px;border-radius:99px;font-size:12px;border:1px solid currentColor;white-space:nowrap;animation:chipPop .35s cubic-bezier(.22,1.4,.36,1) both;transition:transform .18s}
+.chip:hover{transform:scale(1.05)}
+@keyframes chipPop{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
+.t-low{color:var(--low)}.t-med{color:var(--med)}.t-high{color:var(--high)}.t-n{color:var(--tx2)}.t-ac{color:var(--ac)}
+.chip.t-high{animation:chipPop .35s cubic-bezier(.22,1.4,.36,1) both,highPulse 2.4s ease-in-out infinite}
+@keyframes highPulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--high) 0%,transparent)}50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--high) 18%,transparent)}}
+.tw{overflow:auto;max-height:calc(100vh - 290px);border:1px solid var(--bd);border-radius:10px;background:var(--card);box-shadow:var(--sh);animation:cardPopIn .45s ease both}
+table{border-collapse:collapse;width:100%}
+th{position:sticky;top:0;background:var(--el);text-align:left;font-size:12px;color:var(--tx2);font-weight:600;padding:8px 12px;cursor:pointer;white-space:nowrap;z-index:2;transition:color .18s,background .18s}
+th:hover{color:var(--ac)}
+td{padding:7px 12px;border-top:1px solid var(--bd);white-space:nowrap;transition:background .15s}
+tbody tr{transition:transform .16s ease,background .16s ease;animation:rowFadeIn .36s ease both}
+tbody tr:nth-child(2){animation-delay:.03s}tbody tr:nth-child(3){animation-delay:.06s}tbody tr:nth-child(4){animation-delay:.09s}
+tbody tr:nth-child(5){animation-delay:.12s}tbody tr:nth-child(6){animation-delay:.15s}tbody tr:nth-child(n+7){animation-delay:.18s}
+@keyframes rowFadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+tbody tr:hover{background:var(--el)}
+.tb{display:flex;gap:8px;flex-wrap:wrap;position:sticky;top:-20px;background:var(--bg);padding:8px 0 12px;z-index:3;animation:fadeInSoft .35s ease}
+.tb select{width:auto;min-width:130px}
+.row{display:flex;align-items:center;gap:10px}
+.sb{justify-content:space-between}
+.mut{color:var(--tx2);font-size:12px}
+.li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 4px;border-top:1px solid var(--bd);border-radius:6px;transition:background .18s,transform .18s;animation:rowFadeIn .35s ease both}
+.li:hover{background:color-mix(in srgb,var(--el) 70%,transparent);transform:translateX(3px)}
+.li:first-of-type{border-top:0}
+.bar{height:8px;border-radius:8px;background:var(--el);overflow:hidden;flex:1}
+.bar i{display:block;height:100%;background:var(--ac2);border-radius:8px;transition:width .7s cubic-bezier(.22,1,.36,1);transform-origin:left;animation:barGrow .75s cubic-bezier(.22,1,.36,1) both}
+@keyframes barGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.alert{border-color:var(--high);animation:cardPopIn .48s cubic-bezier(.22,1,.36,1) both,alertGlow 2.8s ease-in-out infinite}
+@keyframes alertGlow{0%,100%{box-shadow:var(--sh)}50%{box-shadow:0 0 0 3px color-mix(in srgb,var(--high) 22%,transparent),var(--sh)}}
+.glassbg{padding:18px;border-radius:14px;background:radial-gradient(circle at 20% 10%,color-mix(in srgb,var(--ac) 28%,transparent),transparent 55%),radial-gradient(circle at 90% 90%,color-mix(in srgb,var(--ac2) 22%,transparent),transparent 55%)}
+.glass{
+  background:var(--glass);border:1px solid color-mix(in srgb,var(--ac) 35%,var(--bd));
+  border-radius:14px;padding:18px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  box-shadow:var(--sh);
+  transition:transform .26s cubic-bezier(.22,1,.36,1),box-shadow .26s ease;
+  animation:cardPopIn .5s cubic-bezier(.22,1,.36,1) both;
+}
+.glass:hover{transform:translateY(-4px);box-shadow:var(--sh-hover)}
+.gauge{width:150px;height:150px;transform:rotate(-90deg)}
+.gauge circle{fill:none;stroke-width:11;stroke-linecap:round}
+.fx{padding:10px 6px;border-top:1px solid color-mix(in srgb,var(--tx2) 25%,transparent);border-radius:6px;transition:background .18s,transform .18s;animation:rowFadeIn .38s ease both}
+.fx:hover{background:color-mix(in srgb,var(--el) 50%,transparent);transform:translateX(3px)}
+.fx:first-of-type{border-top:0}
+.fx p{font-size:13px;color:var(--tx2);margin-top:2px}
+.fx em{font-style:normal;font-size:13px;color:var(--ac)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.stp{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.stp div{flex:1;min-width:110px;padding:8px;border-bottom:3px solid var(--bd);font-size:12px;color:var(--tx2);transition:border-color .3s,color .3s,transform .25s}
+.stp .on{border-color:var(--ac);color:var(--tx);font-weight:600;transform:translateY(-2px)}.stp .dn{border-color:var(--ac2)}
+.err{color:var(--high);font-size:12px;margin-top:3px;animation:errShake .35s ease}
+@keyframes errShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.tl{list-style:none;padding:0;margin:0}
+.tl li{position:relative;padding:0 0 18px 28px;color:var(--tx2);animation:rowFadeIn .38s ease both;transition:transform .18s}
+.tl li:hover{transform:translateX(3px)}
+.tl li:before{content:"";position:absolute;left:4px;top:4px;width:12px;height:12px;border-radius:50%;border:2px solid var(--bd);background:var(--card);transition:transform .25s,background .25s}
+.tl li:after{content:"";position:absolute;left:9px;top:18px;bottom:0;width:2px;background:var(--bd)}
+.tl li:last-child:after{display:none}
+.tl li.dn{color:var(--tx)}.tl li.dn:before{background:var(--ac2);border-color:var(--ac2);box-shadow:0 0 0 4px color-mix(in srgb,var(--ac2) 20%,transparent)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);display:grid;place-items:center;z-index:80;padding:16px;animation:fadeInSoft .22s ease}
+.md{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:20px;width:min(480px,100%);max-height:90vh;overflow:auto;box-shadow:var(--sh-hover);animation:modalPop .32s cubic-bezier(.22,1.3,.36,1) both}
+@keyframes modalPop{from{opacity:0;transform:scale(.92) translateY(14px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes fadeInSoft{from{opacity:0}to{opacity:1}}
+.md.lg-md{width:min(820px,100%)}
+#ts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:120}
+#ts div{background:var(--el);border:1px solid var(--bd);border-left:3px solid var(--ac2);padding:9px 14px;border-radius:8px;animation:toastIn .3s cubic-bezier(.22,1.3,.36,1);box-shadow:var(--sh)}
+@keyframes toastIn{from{opacity:0;transform:translateX(24px) scale(.95)}to{opacity:1;transform:translateX(0) scale(1)}}
+#ts .e{border-left-color:var(--high)}
+.mb{display:none}
+/* SVG Donut & Trend Chart Draw Animations */
+svg circle[stroke-dasharray]{animation:donutReveal .75s ease-out both}
+@keyframes donutReveal{from{opacity:.15}to{opacity:1}}
+svg path[stroke-width="2.6"]{stroke-dasharray:1200;stroke-dashoffset:1200;animation:chartDraw 1.1s ease-out forwards}
+@keyframes chartDraw{to{stroke-dashoffset:0}}
+.badge{animation:badgeFloat 3.4s ease-in-out infinite}
+@keyframes badgeFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+
+/* ================= HEADLINE JUMP + HIGHLIGHT ANIMATION ================= */
+h1,h2,h3,.card h3,.hero-title,.sec-title{
+  cursor:pointer;
+  transition:color .2s;
+  position:relative;
+}
+h1:hover,h2:hover,h3:hover,.hero-title:hover,.sec-title:hover{
+  color:var(--ac);
+}
+.headline-pop{
+  animation:headlineJumpHighlight .62s cubic-bezier(.22,1.4,.36,1) both;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ac) 28%,transparent),color-mix(in srgb,var(--ac2) 22%,transparent),transparent);
+  background-size:220% 100%;
+  border-radius:6px;
+  padding-inline:6px;
+  box-shadow:0 4px 16px -4px color-mix(in srgb,var(--ac) 45%,transparent);
+}
+@keyframes headlineJumpHighlight{
+  0%{transform:translateY(0) scale(1);background-position:120% 0}
+  28%{transform:translateY(-8px) scale(1.03);color:var(--ac);background-position:50% 0}
+  58%{transform:translateY(2px) scale(.995);background-position:10% 0}
+  80%{transform:translateY(-2px) scale(1.01)}
+  100%{transform:translateY(0) scale(1);background-position:-100% 0}
+}
+
+/* ================= SLIDE / PAGE TRANSIT VEHICLE ANIMATION (RIGHT -> LEFT AT TOP) ================= */
+#slide-vehicle-bar{
+  position:fixed;left:0;right:0;top:0;height:48px;pointer-events:none;z-index:95;
+  overflow:hidden;opacity:0;transition:opacity .2s;
+}
+#slide-vehicle-bar.active{opacity:1}
+#slide-vehicle-bar .track{
+  position:absolute;left:0;right:0;bottom:7px;height:2px;
+  background:linear-gradient(90deg,transparent,var(--ac),var(--ac2),transparent);
+}
+#slide-vehicle-bar .shuttle{
+  position:absolute;top:4px;left:0;display:flex;align-items:center;gap:8px;
+  padding:3px 12px 3px 8px;border-radius:99px;
+  background:var(--card);border:1px solid var(--ac);
+  box-shadow:0 6px 20px rgba(0,0,0,.25);
+  transform:translateX(calc(100vw + 80px));
+}
+#slide-vehicle-bar.active .shuttle{
+  animation:shuttleDriveRTL 1.75s cubic-bezier(.28,.55,.35,.95) forwards;
+}
+#slide-vehicle-bar .shuttle span{font-size:11px;font-weight:700;color:var(--ac);white-space:nowrap}
+#slide-vehicle-bar.active .shuttle-wheel{transform-box:fill-box;transform-origin:center;animation:spinWheelReverse .32s linear infinite}
+@keyframes spinWheelReverse{to{transform:rotate(-360deg)}}
+@keyframes shuttleDriveRTL{
+  0%{transform:translateX(calc(100vw + 40px)) scale(.95);opacity:.2}
+  12%{opacity:1}
+  88%{opacity:1}
+  100%{transform:translateX(-260px) scale(1);opacity:0}
+}
+.slide-enter{animation:slidePageIn .48s cubic-bezier(.2,.9,.3,1) both}
+@keyframes slidePageIn{
+  from{opacity:0;transform:translateX(42px) scale(.99)}
+  to{opacity:1;transform:translateX(0) scale(1)}
+}
+
+/* ================= LOGIN -> DASHBOARD VEHICLE HANDOFF OVERLAY ================= */
+#vehicle-handoff{
+  position:fixed;inset:0;z-index:110;display:none;flex-direction:column;
+  align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--ac) 22%,var(--bg)),var(--bg));
+  overflow:hidden;
+}
+#vehicle-handoff.show{display:flex;animation:handoffFade .95s ease forwards}
+.highway{
+  position:relative;width:min(920px,94vw);height:130px;
+  border-bottom:3px solid var(--ac);display:flex;align-items:flex-end;overflow:hidden;
+}
+.highway:before{
+  content:"";position:absolute;left:0;right:0;bottom:14px;height:3px;
+  background:repeating-linear-gradient(90deg,var(--ac) 0 28px,transparent 28px 56px);
+  opacity:.45;animation:roadScroll .4s linear infinite;
+}
+@keyframes roadScroll{from{transform:translateX(0)}to{transform:translateX(-56px)}}
+.handoff-car{
+  position:relative;width:190px;margin-bottom:8px;
+  animation:handoffDrive .9s cubic-bezier(.42,0,.25,1) forwards;
+}
+@keyframes handoffDrive{
+  0%{transform:translateX(-220px) scale(.92)}
+  45%{transform:translateX(36vw) scale(1.04)}
+  100%{transform:translateX(105vw) scale(1.06)}
+}
+.handoff-label{
+  margin-top:18px;font-family:Georgia,serif;font-size:22px;color:var(--tx);
+  display:flex;align-items:center;gap:10px;
+}
+.handoff-sub{color:var(--tx2);font-size:13px;margin-top:4px}
+@keyframes handoffFade{
+  0%{opacity:0}
+  12%{opacity:1}
+  84%{opacity:1}
+  100%{opacity:0}
+}
+
+/* ================= LANDING PAGE ================= */
+.land{
+  min-height:100%;
+  background:
+    radial-gradient(circle at 15% 15%,color-mix(in srgb,var(--ac) 20%,transparent),transparent 45%),
+    radial-gradient(circle at 85% 20%,color-mix(in srgb,var(--ac2) 18%,transparent),transparent 45%),
+    var(--bg);
+}
+.land-nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 28px;border-bottom:1px solid var(--bd);
+  background:color-mix(in srgb,var(--nav) 85%,transparent);
+  backdrop-filter:blur(8px);position:sticky;top:0;z-index:20;
+}
+.land-hero{max-width:1160px;margin:0 auto;padding:48px 24px 36px;display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center}
+.land-hero h1{font-family:Georgia,serif;font-size:44px;line-height:1.12;font-weight:400;margin-bottom:14px}
+.land-sec{max-width:1160px;margin:0 auto;padding:24px 24px 48px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;border:1px solid color-mix(in srgb,var(--ac) 50%,var(--bd));background:color-mix(in srgb,var(--ac) 12%,var(--card));font-size:12px;color:var(--ac);font-weight:600;margin-bottom:14px}
+
+/* ================= FULL-SCREEN AMG GT INTRO: SCATTER -> ASSEMBLE -> DRIFT RIGHT -> LOGIN ================= */
+.intro-stage{
+  position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;justify-content:space-between;
+  padding:24px 28px;overflow:hidden;
+  background:
+    linear-gradient(to right, rgba(212,175,106,.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(212,175,106,.055) 1px, transparent 1px),
+    radial-gradient(circle at 50% 58%, rgba(212,175,106,.16), transparent 58%),
+    #0B0E14;
+  background-size:56px 56px, 56px 56px, 100% 100%, 100% 100%;
+  color:#F2F5F9;
+}
+.intro-hud-top{display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:5;flex-wrap:wrap}
+.intro-steps{
+  display:flex;gap:8px;flex-wrap:wrap;z-index:5;justify-content:center;
+}
+.intro-step{
+  padding:5px 12px;border-radius:99px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  border:1px solid #2A3648;background:#121923;color:#8D99AB;transition:all .3s;
+}
+.intro-step.on{border-color:#D4AF6A;color:#D4AF6A;background:rgba(212,175,106,.12);box-shadow:0 0 18px rgba(212,175,106,.22)}
+.intro-arena{
+  position:relative;flex:1;display:flex;align-items:center;justify-content:center;min-height:320px;
+}
+.intro-asphalt{
+  position:absolute;left:-10%;right:-10%;bottom:24%;height:3px;
+  background:linear-gradient(90deg,transparent,rgba(212,175,106,.55) 20%,rgba(212,175,106,.8) 50%,rgba(212,175,106,.55) 80%,transparent);
+}
+.intro-dashes{
+  position:absolute;left:-10%;right:-10%;bottom:calc(24% - 14px);height:2px;opacity:.45;
+  background:repeating-linear-gradient(90deg,#D4AF6A 0 28px,transparent 28px 56px);
+}
+.intro-stage.drifting .intro-dashes{opacity:.85;animation:roadScroll .22s linear infinite}
+.amg-rig{
+  position:relative;width:min(540px,88vw);height:210px;
+  transition:transform .9s cubic-bezier(.22,1,.36,1);
+}
+.intro-stage.drifting .amg-rig{
+  animation:amgDriftRight 1.95s cubic-bezier(.42,0,.78,.28) forwards;
+}
+@keyframes amgDriftRight{
+  0%{transform:translateX(0) rotate(0deg) skewX(0deg)}
+  18%{transform:translateX(-28px) rotate(-4.5deg) skewX(-7deg) scale(1.03)}
+  38%{transform:translateX(12px) rotate(-5.5deg) skewX(-9deg) scale(1.04)}
+  62%{transform:translateX(26vw) rotate(-3deg) skewX(-5deg) scale(1.02)}
+  100%{transform:translateX(128vw) rotate(-1deg) skewX(-2deg) scale(.98)}
+}
+.amg-part{
+  position:absolute;inset:0;display:grid;place-items:center;
+  transition:transform 1.15s cubic-bezier(.2,1.25,.32,1),opacity .55s;
+}
+.amg-part svg{width:100%;height:100%;overflow:visible}
+/* Scattered start positions around the viewport */
+.intro-stage.scattered .amg-chassis{transform:translate(-310px,105px) rotate(-22deg) scale(.9);opacity:.95}
+.intro-stage.scattered .amg-engine{transform:translate(-220px,-115px) rotate(26deg) scale(1.12);opacity:1}
+.intro-stage.scattered .amg-pistons{transform:translate(-15px,-140px) rotate(-30deg) scale(1.18);opacity:1}
+.intro-stage.scattered .amg-grille{transform:translate(250px,-90px) rotate(24deg) scale(1.1);opacity:1}
+.intro-stage.scattered .amg-body{transform:translate(260px,50px) rotate(14deg) scale(.92);opacity:.95}
+.intro-stage.scattered .amg-optics{transform:translate(310px,-15px) rotate(-18deg) scale(1.08);opacity:1}
+.intro-stage.scattered .amg-wheels{transform:translate(-70px,135px) rotate(18deg) scale(.95);opacity:.96}
+.amg-callout{
+  position:absolute;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  padding:3px 9px;border-radius:99px;background:#121924;border:1px solid #D4AF6A;color:#D4AF6A;
+  box-shadow:0 4px 16px rgba(0,0,0,.5);pointer-events:none;transition:opacity .35s;
+}
+.intro-stage:not(.scattered) .amg-callout{opacity:0}
+.intro-stage.drifting .amg-wheel-spin{transform-box:fill-box;transform-origin:center;animation:spinWheel .18s linear infinite}
+.intro-stage.assembled .amg-lock-flash{animation:sparkFlash .85s ease-out}
+.amg-lock-flash{
+  position:absolute;inset:-20px;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 55% 55%,rgba(212,175,106,.45),transparent 62%);
+}
+/* Drift Smoke & Asphalt Skid Marks */
+.drift-smoke{
+  position:absolute;left:22%;bottom:24%;width:160px;height:80px;pointer-events:none;opacity:0;
+}
+.intro-stage.drifting .drift-smoke{opacity:1}
+.smoke-puff{
+  position:absolute;width:34px;height:34px;border-radius:50%;
+  background:radial-gradient(circle,rgba(220,226,235,.55),rgba(160,170,185,0) 70%);
+  opacity:0;
+}
+.intro-stage.drifting .smoke-puff{animation:smokeBillow .85s ease-out infinite}
+.smoke-puff:nth-child(2){left:18px;animation-delay:.18s!important;width:44px;height:44px}
+.smoke-puff:nth-child(3){left:-14px;animation-delay:.36s!important;width:52px;height:52px}
+.smoke-puff:nth-child(4){left:32px;animation-delay:.52s!important;width:38px;height:38px}
+@keyframes smokeBillow{
+  0%{transform:translate(0,0) scale(.4);opacity:.85}
+  100%{transform:translate(-95px,-46px) scale(2.4);opacity:0}
+}
+.skid-marks{
+  position:absolute;left:8%;width:0;bottom:24%;height:8px;pointer-events:none;
+  border-top:3px solid rgba(15,17,22,.85);border-bottom:3px solid rgba(15,17,22,.85);
+  transition:width .7s ease-out;
+}
+.intro-stage.drifting .skid-marks{width:46%}
+
+/* ================= LOGIN & CAR ENGINE ASSEMBLY STAGE ================= */
+.lg{
+  min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:20px;gap:18px;
+  background:
+    radial-gradient(circle at 30% 18%,color-mix(in srgb,var(--ac) 20%,transparent),transparent 50%),
+    radial-gradient(circle at 75% 85%,color-mix(in srgb,var(--ac2) 16%,transparent),transparent 45%),
+    var(--bg);
+}
+.assembly-stage{
+  position:relative;width:min(820px,100%);height:230px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 6%,var(--card)),var(--card) 72%,color-mix(in srgb,var(--el) 85%,var(--card)));
+  border:1px solid var(--bd);border-radius:16px;
+  box-shadow:var(--sh);overflow:hidden;padding:12px 16px;
+}
+.assembly-stage .road{
+  position:absolute;left:0;right:0;bottom:24px;height:3px;
+  background:linear-gradient(90deg,transparent,var(--bd) 12%,var(--bd) 88%,transparent);
+}
+.assembly-stage .road-dashes{
+  position:absolute;left:0;right:0;bottom:14px;height:2px;opacity:0;
+  background:repeating-linear-gradient(90deg,var(--ac) 0 24px,transparent 24px 48px);
+}
+.assembly-stage.driving .road-dashes{opacity:.6;animation:roadScroll .42s linear infinite}
+.car-rig{
+  position:relative;width:360px;height:148px;margin:14px auto 0;
+  transition:transform 1.3s cubic-bezier(.4,0,.2,1);
+}
+.assembly-stage.driving .car-rig{
+  animation:carCruise 3.8s cubic-bezier(.42,0,.3,1) infinite;
+}
+@keyframes carCruise{
+  0%{transform:translateX(-340px)}
+  34%{transform:translateX(0)}
+  68%{transform:translateX(26px)}
+  100%{transform:translateX(620px)}
+}
+.cpart{
+  position:absolute;inset:0;display:grid;place-items:center;
+  transition:transform 1.1s cubic-bezier(.22,1.2,.36,1),opacity .6s;
+}
+.cpart svg{width:360px;height:148px;overflow:visible}
+/* Shuffled initial scatter positions for realistic engine & car parts */
+.assembly-stage.shuffled .p-chassis{transform:translate(-230px,38px) rotate(-14deg);opacity:.96}
+.assembly-stage.shuffled .p-engine{transform:translate(-165px,-46px) rotate(22deg) scale(1.1);opacity:1}
+.assembly-stage.shuffled .p-pistons{transform:translate(-20px,-56px) rotate(-24deg) scale(1.12);opacity:1}
+.assembly-stage.shuffled .p-turbo{transform:translate(135px,-50px) rotate(28deg) scale(1.1);opacity:1}
+.assembly-stage.shuffled .p-body{transform:translate(195px,24px) rotate(12deg);opacity:.96}
+.assembly-stage.shuffled .p-wheels{transform:translate(38px,46px) rotate(-18deg);opacity:.96}
+.assembly-stage.shuffled .p-optics{transform:translate(245px,-18px) rotate(20deg);opacity:.96}
+.part-tag{
+  position:absolute;font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;
+  background:var(--el);border:1px solid var(--ac);color:var(--ac);pointer-events:none;
+  box-shadow:var(--sh);transition:opacity .35s;
+}
+.assembly-stage:not(.shuffled) .part-tag{opacity:0}
+.assembly-stage.driving .wheel-spin{transform-box:fill-box;transform-origin:center;animation:spinWheel .32s linear infinite}
+@keyframes spinWheel{to{transform:rotate(360deg)}}
+.assembly-spark{
+  position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 50% 55%,color-mix(in srgb,var(--ac) 35%,transparent),transparent 60%);
+}
+.assembly-stage.assembled .assembly-spark{animation:sparkFlash .7s ease-out}
+@keyframes sparkFlash{0%{opacity:0}35%{opacity:1}100%{opacity:0}}
+
+.lg-card{width:min(520px,100%);padding:26px}
+.lg-card h2{font-family:Georgia,serif;font-size:28px;font-weight:400;margin-bottom:6px}
+.auth-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px;background:var(--el);padding:4px;border-radius:10px;border:1px solid var(--bd)}
+.auth-tab{border:0;background:none;padding:7px 8px;border-radius:7px;font-size:12px;font-weight:600;color:var(--tx2);transition:background .18s,color .18s}
+.auth-tab.on{background:var(--card);color:var(--tx);box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.otp-inbox{
+  background:color-mix(in srgb,var(--ac2) 12%,var(--el));
+  border:1px dashed var(--ac2);border-radius:9px;padding:8px 12px;margin-bottom:10px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+
+/* ================= LIVE TYPING TELEMETRY / ENGINE IGNITION WIDGET ================= */
+.type-cluster{
+  background:var(--el);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-bottom:14px;
+  transition:border-color .2s,box-shadow .2s;
+}
+.type-cluster.firing{
+  border-color:var(--ac);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 18%,transparent);
+}
+.cyls{display:flex;gap:5px;align-items:center}
+.cyl{
+  width:14px;height:18px;border-radius:4px;border:1px solid var(--bd);background:var(--card);
+  position:relative;overflow:hidden;transition:transform .12s,border-color .12s;
+}
+.cyl i{
+  position:absolute;left:2px;right:2px;bottom:2px;height:5px;border-radius:2px;
+  background:var(--tx2);transition:transform .12s,background .12s;
+}
+.cyl.hit{border-color:var(--ac);transform:translateY(-3px)}
+.cyl.hit i{background:var(--ac);transform:translateY(-7px)}
+.rpm-wrap{display:flex;align-items:center;gap:10px}
+.rpm-needle{transform-origin:30px 30px;transition:transform .18s cubic-bezier(.2,.9,.3,1)}
+.key-trail{display:flex;gap:3px;align-items:center;margin-top:8px;flex-wrap:wrap;min-height:14px}
+.key-dot{
+  width:7px;height:7px;border-radius:2px;background:var(--ac);
+  animation:dotPop .25s ease-out;
+}
+@keyframes dotPop{from{transform:scale(0) translateY(4px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+
+@media(max-width:900px){
+  aside{position:fixed;inset:0 auto 0 0;transform:translateX(-100%);width:236px!important}
+  aside.open{transform:none}.mb{display:grid}
+  .s3,.s4,.s5,.s6,.s7,.s8,.s12{grid-column:span 12}
+  .s3{grid-column:span 6}.g2,.g3,.land-hero{grid-template-columns:1fr}.srch{display:none}
+  .land-hero h1{font-size:32px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<div id="slide-vehicle-bar" aria-hidden="true">
+  <div class="track"></div>
+  <div class="shuttle">
+    <svg width="64" height="28" viewBox="0 0 128 52" fill="none">
+      <defs>
+        <linearGradient id="topAmgMatte" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#a2a9b2"/><stop offset="50%" stop-color="#6c737c"/><stop offset="100%" stop-color="#30353b"/>
+        </linearGradient>
+      </defs>
+      <!-- Left-facing Satin Matte Grey AMG GT Coupe -->
+      <polygon points="0,31 20,24 20,37" fill="#dff2ff" opacity=".6"/>
+      <path d="M122 36 L119 24 Q112 18 96 15 L78 10 Q56 9 42 19 L14 24 Q5 27 5 35 L5 39 L122 39 Z" fill="url(#topAmgMatte)" stroke="#1a1e24" stroke-width="1.8"/>
+      <path d="M44 20 L58 13 L78 13 L92 20 Z" fill="#121821" opacity=".9"/>
+      <path d="M10 27 L20 26 L18 31 L8 31 Z" fill="#eef9ff"/>
+      <rect x="115" y="26" width="6" height="4" rx="1.5" fill="#e04b38"/>
+      <g class="shuttle-wheel"><circle cx="30" cy="39" r="9" fill="#0d0f12" stroke="#cfd5de" stroke-width="1.3"/><circle cx="30" cy="39" r="4" fill="#232830"/><circle cx="30" cy="39" r="1.5" fill="#d4af6a"/></g>
+      <g class="shuttle-wheel"><circle cx="96" cy="39" r="9" fill="#0d0f12" stroke="#cfd5de" stroke-width="1.3"/><circle cx="96" cy="39" r="4" fill="#232830"/><circle cx="96" cy="39" r="1.5" fill="#d4af6a"/></g>
+    </svg>
+    <span id="shuttle-label">Switching slide</span>
+  </div>
+</div>
+
+<div id="vehicle-handoff" aria-hidden="true">
+  <div class="highway">
+    <div class="handoff-car">
+      <svg viewBox="0 0 240 92" width="210" height="82">
+        <defs>
+          <linearGradient id="handoffMatte" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#a5acb5"/><stop offset="55%" stop-color="#646b73"/><stop offset="100%" stop-color="#292d33"/>
+          </linearGradient>
+        </defs>
+        <path d="M16 60 L22 44 L48 36 Q70 18 104 18 L142 18 Q166 19 186 35 L220 42 Q230 46 230 58 L228 66 L16 66 Z" fill="url(#handoffMatte)" stroke="#14181e" stroke-width="2.5"/>
+        <path d="M76 36 L98 22 L138 22 L158 36 Z" fill="#101620" opacity=".92"/>
+        <path d="M208 44 L226 47 L223 53 L205 50 Z" fill="#eef9ff"/>
+        <rect x="17" y="47" width="12" height="5" rx="2" fill="#e04b38"/>
+        <line x1="-36" y1="38" x2="10" y2="38" stroke="#D4AF6A" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+        <line x1="-58" y1="52" x2="4" y2="52" stroke="#68B89B" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+        <g class="wheel-spin"><circle cx="66" cy="66" r="16" fill="#0d0f12" stroke="#d9dfe8" stroke-width="1.8"/><circle cx="66" cy="66" r="8" fill="#1b2028"/><circle cx="66" cy="66" r="3" fill="#D4AF6A"/></g>
+        <g class="wheel-spin"><circle cx="176" cy="66" r="16" fill="#0d0f12" stroke="#d9dfe8" stroke-width="1.8"/><circle cx="176" cy="66" r="8" fill="#1b2028"/><circle cx="176" cy="66" r="3" fill="#D4AF6A"/></g>
+      </svg>
+    </div>
+  </div>
+  <div class="handoff-label">Entering AUBERGE RiskOS</div>
+  <div class="handoff-sub" id="handoff-user">Initializing automotive supplier governance workspace...</div>
+</div>
+
+<div id="root"></div>
+<div id="ts"></div>
+<div id="mo"></div>
+
+<script>
+const CATS=['Raw Materials','Spare Parts','Electronics','Logistics','Packaging','Tooling'];
+const LOCS=['Pune','Chennai','Bengaluru','Gurugram','Aurangabad','Hosur','Ahmedabad','Coimbatore'];
+const NA=['Apex','Bharat','Crest','Delta','Eagle','Forge','Granite','Helix','Indus','Jupiter','Kinetic','Lumen','Metro','Nova','Orbit','Prime'];
+const NB=['Metals','Components','Electronics','Auto Parts','Polymers','Castings','Fasteners','Systems','Industries','Tooling'];
+const DS=['Missing','Submitted','Under Review','Verified','Rejected','Expired'];
+const DK=[['gst','GST / Tax Compliance Certificate'],['lic','Business Registration Certificate'],['cert','IATF 16949 Automotive Quality Cert']];
+const TODAY='2026-12-15';
+
+const ICO={
+  dash:'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z',
+  sup:'M3 21h18M5 21V7l7-4 7 4v14M9 9h2M13 9h2M9 13h2M13 13h2',
+  as:'M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9',
+  doc:'M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8zM14 3v5h5',
+  rk:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
+  ap:'M5 12l5 5L20 7',
+  rp:'M4 20V10M10 20V4M16 20v-7M22 20H2',
+  us:'M16 11a4 4 0 10-8 0M4 21a8 8 0 0116 0',
+  au:'M4 5h16M4 12h16M4 19h10',
+  st:'M12 15a3 3 0 100-6 3 3 0 000 6zM19 12a7 7 0 00-.2-1.6l2-1.5-2-3.4-2.3 1a7 7 0 00-2.7-1.6L13.4 2h-2.8l-.4 2.9A7 7 0 007.5 6.5l-2.3-1-2 3.4 2 1.5a7 7 0 000 3.2l-2 1.5 2 3.4 2.3-1a7 7 0 002.7 1.6l.4 2.9h2.8l.4-2.9a7 7 0 002.7-1.6l2.3 1 2-3.4-2-1.5c.1-.5.2-1 .2-1.6z',
+  hp:'M12 17v.01M9.5 9a2.5 2.5 0 115 0c0 1.7-2.5 2-2.5 4M12 22a10 10 0 110-20 10 10 0 010 20z',
+  lo:'M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9',
+  mn:'M4 6h16M4 12h16M4 18h16',
+  bl:'M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0',
+  th:'M12 3a9 9 0 009 9 9 9 0 11-9-9z',
+  cl:'M15 18l-6-6 6-6'
+};
+const ic=k=>`<svg viewBox="0 0 24 24"><path d="${ICO[k]}"/></svg>`;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):0;
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+/* ================= RISK ENGINE ================= */
+function riskOf(s){
+  const F=[],P=[];let hard=false;
+  DK.forEach(([k,n])=>{
+    const st=s.docs[k].st;
+    if(['Missing','Expired','Rejected'].includes(st)){
+      hard=true;
+      F.push({n:n+' '+st.toLowerCase(),p:k==='cert'?14:10,w:'A mandatory document is '+st.toLowerCase()+', which triggers an automatic High Risk flag.',a:st==='Expired'?'Request a renewed '+n.toLowerCase()+' before approval.':'Request '+n.toLowerCase()+' from the supplier.'});
+    }else if(st!=='Verified'){
+      F.push({n:n+' not yet verified',p:4,w:'Document is '+st.toLowerCase()+' and has not been verified.',a:'Complete verification.'});
+    }
+  });
+  const dp=Math.round((100-s.delivery)*.25);
+  if(dp>=5)F.push({n:'Delivery performance',p:dp,w:'On-time delivery is '+s.delivery+'%, below the 90% target.',a:'Agree a delivery improvement plan.'});
+  else P.push({n:'Strong delivery',w:'On-time delivery is '+s.delivery+'%.'});
+  const qp=Math.round((100-s.quality)*.15);
+  if(qp>=4)F.push({n:'Quality rating',p:qp,w:'Quality rating is '+s.quality+'/100.',a:'Schedule a quality audit.'});
+  else P.push({n:'Good quality rating',w:'Quality rating is '+s.quality+'/100.'});
+  if(s.complaints>0){
+    const cp=Math.min(25,s.complaints*3+(s.complaints>=3?6:0));
+    F.push({n:s.complaints>=3?'Repeated quality complaints':'Quality complaints',p:cp,w:s.complaints+' complaint(s) on record'+(s.complaints>=3?'; repeats carry extra weight.':'.'),a:'Require a corrective action report.'});
+  }else P.push({n:'No quality complaints',w:'Clean complaint history.'});
+  const fp=Math.round((100-s.fin)*.2);
+  if(fp>=5)F.push({n:'Financial stability',p:fp,w:'Financial stability score is '+s.fin+'/100.',a:'Request audited financials.'});
+  else P.push({n:'Financially stable',w:'Score '+s.fin+'/100.'});
+  const cm=Math.round((100-s.comp)*.2);
+  if(cm>=5)F.push({n:'Compliance status',p:cm,w:'Compliance score is '+s.comp+'/100, under the minimum standard.',a:'Obtain a compliance remediation plan.'});
+  else P.push({n:'Meets compliance standards',w:'Score '+s.comp+'/100.'});
+  if(DK.every(([k])=>s.docs[k].st==='Verified'))P.push({n:'Complete documentation',w:'All mandatory documents are verified.'});
+  let score=clamp(F.reduce((a,f)=>a+f.p,0)-(P.length>=4?5:0),0,100);
+  let band=score<34?'Low':score<67?'Medium':'High';
+  if(hard)band='High';
+  F.sort((a,b)=>b.p-a.p);
+  return{score,band,hard,F,P};
+}
+const rk=s=>s._r||(s._r=riskOf(s));
+const TN={Low:'low',Medium:'med',High:'high'},TI={Low:'✓',Medium:'▲',High:'⚠'};
+const rchip=b=>`<span class="chip t-${TN[b]}">${TI[b]} ${b} risk</span>`;
+const DT={Missing:['high','✕'],Submitted:['n','↑'],'Under Review':['med','◔'],Verified:['low','✓'],Rejected:['high','✕'],Expired:['high','⌛']};
+const dchip=s=>`<span class="chip t-${DT[s][0]}">${DT[s][1]} ${s}</span>`;
+const ST={Approved:'low',Pending:'med',Rejected:'high','Docs Requested':'n'};
+const schip=s=>`<span class="chip t-${ST[s]}">${s}</span>`;
+
+/* ================= STATE & OFFLINE FALLBACK SEEDER ================= */
+let SUP=[],LOG=[],USERS=[];
+const S={
+  user:null,mode:'checking',screen:'intro',page:'dash',
+  sel:1,pn:1,sort:['id',1],f:{cat:'',risk:'',st:'',doc:'',loc:''},q:'',
+  open:false,col:false,step:0,reg:{},th:'system',
+  sim:{delivery:91,quality:88,complaints:0,fin:78,comp:94,docOk:true},
+  summary:{total:200,approved:89,high:62,avgScore:36},
+  loginEmail:'',loginPass:'',
+  authMode:'password_otp',otpCode:'',otpSent:false,otpDemoHint:'',localOtpMap:{},
+  introPhase:'scattered',soundOn:false,
+  assemblyPhase:'shuffled',
+  slideAnim:false
+};
+
+try{S.th=localStorage.getItem('sip-theme')||'system'}catch(e){}
+function applyTheme(){const h=document.documentElement;S.th==='system'?h.removeAttribute('data-theme'):h.setAttribute('data-theme',S.th)}
+function cycleTheme(){S.th={system:'dark',dark:'light',light:'system'}[S.th];try{localStorage.setItem('sip-theme',S.th)}catch(e){}applyTheme();toast('Theme: '+S.th);render()}
+applyTheme();
+
+function toast(m,e){
+  const d=document.createElement('div');
+  d.textContent=m;
+  if(e)d.className='e';
+  document.getElementById('ts').append(d);
+  setTimeout(()=>d.remove(),3000);
+}
+
+/* ================= HEADLINE JUMP + HIGHLIGHT ANIMATION ================= */
+document.addEventListener('click',e=>{
+  const h=e.target.closest('h1,h2,h3,.hero-title,.sec-title');
+  if(!h)return;
+  h.classList.remove('headline-pop');
+  void h.offsetWidth;
+  h.classList.add('headline-pop');
+  setTimeout(()=>h.classList.remove('headline-pop'),650);
+});
+
+/* ================= SLIDE / PAGE TRANSITION VEHICLE ANIMATION ================= */
+let slideTimer=null;
+function triggerSlideVehicle(label){
+  const bar=document.getElementById('slide-vehicle-bar');
+  const lbl=document.getElementById('shuttle-label');
+  if(lbl)lbl.textContent=label||'Switching view';
+  if(bar){
+    bar.classList.remove('active');
+    void bar.offsetWidth;
+    bar.classList.add('active');
+    clearTimeout(slideTimer);
+    slideTimer=setTimeout(()=>bar.classList.remove('active'),1800);
+  }
+  S.slideAnim=true;
+}
+
+/* ================= LOCAL SEED / INDEXEDDB FALLBACK ================= */
+function buildLocalSeed(){
+  const saved=localStorage.getItem('auberge-riskos-db-v3');
+  if(saved){
+    try{
+      const p=JSON.parse(saved);
+      SUP=p.SUP||[];LOG=p.LOG||[];USERS=p.USERS||[];
+      return;
+    }catch(e){}
+  }
+  let x=11;
+  const R=()=>(x=x*16807%2147483647)/2147483647;
+  const pk=a=>a[Math.floor(R()*a.length)],ri=(a,b)=>a+Math.floor(R()*(b-a+1));
+  const months=['2026-07-15','2026-08-15','2026-09-15','2026-10-15','2026-11-15','2026-12-15'];
+  SUP=[];LOG=[];
+  for(let i=0;i<200;i++){
+    const docs={};
+    DK.forEach(([k])=>{
+      const r=R();
+      const st=r<.68?'Verified':r<.78?'Under Review':r<.86?'Submitted':r<.91?'Missing':r<.96?'Expired':'Rejected';
+      docs[k]={st,up:st==='Missing'?'':`2026-${String(ri(1,11)).padStart(2,'0')}-${String(ri(1,28)).padStart(2,'0')}`,exp:st==='Missing'?'':st==='Expired'?'2026-0'+ri(1,9)+'-15':`202${ri(7,9)}-0${ri(1,9)}-15`,fileName:st==='Missing'?'':`${k}_supplier_${i+1}.pdf`};
+    });
+    const good=R()>.3;
+    const s={
+      id:i+1,name:`${NA[i%16]} ${NB[(i*7+Math.floor(i/16))%10]} ${i>=100?'Ltd':'Pvt Ltd'}`,
+      reg:'U'+ri(10000,99999)+'MH'+ri(2001,2020)+'PTC'+ri(100000,999999),
+      cat:pk(CATS),loc:pk(LOCS),email:'contact@supplier'+(i+1)+'.in',
+      person:pk(['V. Kulkarni','P. Nair','K. Sharma','M. Joshi']),phone:'+91 98'+ri(10000000,99999999),
+      docs,delivery:good?ri(80,99):ri(45,90),quality:good?ri(78,98):ri(40,88),
+      complaints:good?pk([0,0,0,1]):pk([1,2,3,4,5]),fin:good?ri(70,98):ri(35,85),comp:good?ri(75,99):ri(45,90),
+      assessed:true,hist:[],trend:[]
+    };
+    const allV=DK.every(([k])=>docs[k].st==='Verified'),r=R();
+    s.status=allV&&r<.6?'Approved':r>.93?'Rejected':r>.88?'Docs Requested':'Pending';
+    if(s.status!=='Pending')s.hist.push({d:s.status,by:pk(['R. Mehta','S. Iyer']),t:`2026-1${ri(0,1)}-${String(ri(1,28)).padStart(2,'0')} 11:20`,rem:'Seeded decision'});
+    const cr=riskOf(s);
+    months.forEach((m,mi)=>{
+      const sc=mi===5?cr.score:clamp(cr.score+ri(-9,11),2,96);
+      const bd=sc<34?'Low':sc<67?'Medium':'High';
+      s.trend.push({score:sc,band:mi===5?cr.band:bd,event:mi===5?'Baseline Q4 review':'Monthly KPI sync',at:m+' 10:00'});
+    });
+    SUP.push(s);
+  }
+  USERS=[
+    {id:1,name:'Elena Vance',email:'e.vance@auberge-auto.com',role:'manager',department:'Global Direct Procurement',status:'Active',created_at:'2026-01-08 09:00',password:'demo1234'},
+    {id:2,name:'Marcus Thorne',email:'m.thorne@auberge-auto.com',role:'admin',department:'Supply Chain Governance',status:'Active',created_at:'2026-01-09 09:00',password:'demo1234'},
+    {id:3,name:'A. Kapoor',email:'admin@company.com',role:'admin',department:'Enterprise Risk & Governance',status:'Active',created_at:'2026-01-10 09:00',password:'demo1234'},
+    {id:4,name:'R. Mehta',email:'manager@company.com',role:'manager',department:'Strategic Sourcing',status:'Active',created_at:'2026-01-12 09:30',password:'demo1234'},
+    {id:5,name:'S. Iyer',email:'s.iyer@company.com',role:'manager',department:'Vendor Quality & Operations',status:'Active',created_at:'2026-02-01 10:15',password:'demo1234'},
+    {id:6,name:'N. Verma',email:'auditor@company.com',role:'auditor',department:'Internal Compliance',status:'Active',created_at:'2026-03-04 11:00',password:'demo1234'}
+  ];
+  SUP.slice(0,6).forEach((s,i)=>LOG.unshift({t:`2026-12-15 0${i+1}:00`,who:pk(['Elena Vance','Marcus Thorne','R. Mehta']),txt:['registered '+s.name,'document updated for '+s.name,'assessed '+s.name,'approved '+s.name,'registered '+s.name,'document updated for '+s.name][i]}));
+  saveLocalDB();
+}
+function saveLocalDB(){
+  if(S.mode==='sqlite')return;
+  try{
+    const cleanSup=SUP.map(s=>{const c={...s};delete c._r;return c});
+    localStorage.setItem('auberge-riskos-db-v3',JSON.stringify({SUP:cleanSup,LOG,USERS}));
+  }catch(e){}
+}
+function localLog(who,txt){LOG.unshift({t:new Date().toISOString().slice(0,16).replace('T',' '),who,txt});saveLocalDB()}
+
+/* IndexedDB helper for offline binary document storage */
+function idbSaveFile(key,blobObj){
+  return new Promise(res=>{
+    try{
+      const req=indexedDB.open('sip_docs_v1',1);
+      req.onupgradeneeded=()=>req.result.createObjectStore('files');
+      req.onsuccess=()=>{
+        const tx=req.result.transaction('files','readwrite');
+        tx.objectStore('files').put(blobObj,key);
+        tx.oncomplete=()=>res(true);
+      };
+      req.onerror=()=>res(false);
+    }catch(e){res(false)}
+  });
+}
+function idbGetFile(key){
+  return new Promise(res=>{
+    try{
+      const req=indexedDB.open('sip_docs_v1',1);
+      req.onupgradeneeded=()=>req.result.createObjectStore('files');
+      req.onsuccess=()=>{
+        const tx=req.result.transaction('files','readonly');
+        const g=tx.objectStore('files').get(key);
+        g.onsuccess=()=>res(g.result||null);
+        g.onerror=()=>res(null);
+      };
+      req.onerror=()=>res(null);
+    }catch(e){res(null)}
+  });
+}
+
+/* ================= API BRIDGE ================= */
+async function api(path,opts={}){
+  const headers={'Content-Type':'application/json',...(opts.headers||{})};
+  const r=await fetch(path,{credentials:'same-origin',...opts,headers});
+  const data=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(data.error||('HTTP '+r.status));
+  return data;
+}
+
+async function bootstrap(){
+  try{
+    const d=await api('/api/bootstrap',{method:'GET'});
+    S.mode='sqlite';
+    S.summary=d.summary||S.summary;
+    if(d.user){
+      S.user=d.user;
+      SUP=d.suppliers||[];
+      LOG=d.logs||[];
+      USERS=d.users||[];
+      S.screen='app';
+      const h=location.hash.slice(1);
+      if(TITLES[h])S.page=h;
+    }
+  }catch(e){
+    S.mode='local';
+    buildLocalSeed();
+    S.summary={
+      total:SUP.length,
+      approved:SUP.filter(s=>s.status==='Approved').length,
+      high:SUP.filter(s=>rk(s).band==='High').length,
+      avgScore:avg(SUP.map(s=>rk(s).score))
+    };
+  }
+  render();
+  if(!S.user&&S.screen==='intro')startIntroSequence();
+}
+
+const NAV=[
+  ['g','Main'],['dash','Dashboard','dash'],['suppliers','Suppliers','sup'],
+  ['assess','Assessments','as'],['docs','Document Verification','doc'],
+  ['analysis','Risk Analysis','rk'],['approvals','Approvals','ap'],
+  ['g','Management'],['reports','Reports & Analytics','rp'],
+  ['users','User Management','us',1],['audit','Audit Logs','au',1]
+];
+const TITLES={
+  dash:'Executive Risk & Procurement Dashboard',suppliers:'Automotive Supplier Directory',assess:'Live Supplier Capability Assessment',docs:'Regulatory & IATF 16949 Verification',
+  analysis:'AI Risk Analysis & Explainability',approvals:'Procurement Governance & Approvals',reports:'Executive Reports & Analytics',
+  users:'Enterprise User Management',audit:'Immutable Audit Logs',register:'Supplier Onboarding Wizard',
+  settings:'Platform Settings',help:'Methodology & Support'
+};
+
+function goScreen(scr){
+  triggerSlideVehicle(scr==='login'?'Portal Auth':scr==='intro'?'AMG GT Assembly':'AUBERGE Overview');
+  S.screen=scr;
+  if(scr==='intro'){render();startIntroSequence();return;}
+  if(scr==='login'){S.assemblyPhase='assembled';startAssemblySequence();}
+  render();
+}
+
+let introTimers=[];
+function clearIntroTimers(){introTimers.forEach(clearTimeout);introTimers=[];}
+function playV8Synth(){
+  if(!S.soundOn)return;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return;
+    const ctx=new AC();
+    const osc=ctx.createOscillator(),g=ctx.createGain();
+    osc.type='sawtooth';
+    osc.frequency.setValueAtTime(62,ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(165,ctx.currentTime+0.55);
+    osc.frequency.exponentialRampToValueAtTime(92,ctx.currentTime+1.2);
+    g.gain.setValueAtTime(0.06,ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+1.35);
+    osc.connect(g);g.connect(ctx.destination);
+    osc.start();osc.stop(ctx.currentTime+1.4);
+  }catch(e){}
+}
+function toggleIntroSound(){
+  S.soundOn=!S.soundOn;
+  const btn=document.getElementById('intro-sound-btn');
+  if(btn)btn.textContent=S.soundOn?'🔊 V8 Audio: ON':'🔇 V8 Audio: OFF';
+  if(S.soundOn)playV8Synth();
+}
+function skipIntro(){
+  clearIntroTimers();
+  S.screen='login';
+  S.assemblyPhase='assembled';
+  render();
+  startAssemblySequence();
+}
+function startIntroSequence(){
+  clearIntroTimers();
+  S.introPhase='scattered';
+  const st=document.getElementById('intro-stage');
+  const setStep=(idx)=>{
+    document.querySelectorAll('.intro-step').forEach((el,i)=>el.classList.toggle('on',i===idx));
+  };
+  if(st){st.className='intro-stage scattered';setStep(0);}
+  introTimers.push(setTimeout(()=>{
+    const el=document.getElementById('intro-stage');
+    if(el){el.className='intro-stage assembled';setStep(1);}
+    S.introPhase='assembled';
+  },1050));
+  introTimers.push(setTimeout(()=>{
+    setStep(2);
+    playV8Synth();
+  },2150));
+  introTimers.push(setTimeout(()=>{
+    const el=document.getElementById('intro-stage');
+    if(el){el.className='intro-stage assembled drifting';setStep(3);}
+    S.introPhase='drifting';
+  },2550));
+  introTimers.push(setTimeout(()=>{
+    if(!S.user&&S.screen==='intro'){
+      S.screen='login';
+      S.assemblyPhase='assembled';
+      render();
+      startAssemblySequence();
+    }
+  },4450));
+}
+
+function go(p,id){
+  if(id)S.sel=id;
+  if(p!==S.page)triggerSlideVehicle('Slide -> '+TITLES[p]);
+  S.page=p;S.open=false;
+  try{location.hash=p}catch(e){}
+  render();
+}
+window.addEventListener('hashchange',()=>{
+  const h=location.hash.slice(1);
+  if(TITLES[h]&&h!==S.page&&S.user){
+    triggerSlideVehicle('Slide -> '+TITLES[h]);
+    S.page=h;render();
+  }
+});
+
+/* ================= LOGIN CAR/ENGINE ASSEMBLY & TYPING TELEMETRY ================= */
+let assemblyTimers=[];
+function clearAssemblyTimers(){assemblyTimers.forEach(clearTimeout);assemblyTimers=[];}
+function startAssemblySequence(){
+  clearAssemblyTimers();
+  S.assemblyPhase='shuffled';
+  assemblyTimers.push(setTimeout(()=>{
+    const st=document.getElementById('assembly-stage');
+    const lbl=document.getElementById('assembly-status');
+    if(st){st.classList.remove('shuffled');st.classList.add('assembled');}
+    if(lbl)lbl.textContent='Phase 2/3: Engine & chassis locked into vehicle';
+    S.assemblyPhase='assembled';
+  },850));
+  assemblyTimers.push(setTimeout(()=>{
+    const st=document.getElementById('assembly-stage');
+    const lbl=document.getElementById('assembly-status');
+    if(st){st.classList.add('driving');}
+    if(lbl)lbl.textContent='Phase 3/3: Vehicle assembled & in motion';
+    S.assemblyPhase='driving';
+  },2050));
+}
+
+let rpmResetTimer=null;
+let cylIdx=0;
+function onAuthKeystroke(field,val){
+  if(field==='email')S.loginEmail=val;
+  else if(field==='pass')S.loginPass=val;
+  else if(field==='otp')S.otpCode=val.replace(/\D/g,'').slice(0,6);
+  const cluster=document.getElementById('type-cluster');
+  const needle=document.getElementById('rpm-needle');
+  const rpmTxt=document.getElementById('rpm-val');
+  const trail=document.getElementById('key-trail');
+  const emailBadge=document.getElementById('email-telemetry-badge');
+  if(cluster){
+    cluster.classList.add('firing');
+    const cyls=cluster.querySelectorAll('.cyl');
+    cyls.forEach(c=>c.classList.remove('hit'));
+    if(cyls.length){cyls[cylIdx%cyls.length].classList.add('hit');cylIdx++;}
+  }
+  const len=(S.loginEmail.length+S.loginPass.length+S.otpCode.length);
+  const rpm=Math.min(7000,1100+((len*430)%5400)+350);
+  const deg=-110+(rpm/7000)*220;
+  if(needle)needle.style.transform=`rotate(${deg}deg)`;
+  if(rpmTxt)rpmTxt.textContent=rpm+' RPM';
+  if(trail){
+    const d=document.createElement('span');
+    d.className='key-dot';
+    trail.append(d);
+    while(trail.children.length>26)trail.firstChild.remove();
+  }
+  if(emailBadge){
+    const ok=/^\S+@\S+\.\S+$/.test(S.loginEmail.trim());
+    emailBadge.textContent=ok?'Signal Locked ('+S.loginEmail.length+' chars) ✓':'Typing ('+S.loginEmail.length+' chars)...';
+    emailBadge.className='chip '+(ok?'t-low':'t-med');
+  }
+  clearTimeout(rpmResetTimer);
+  rpmResetTimer=setTimeout(()=>{
+    if(cluster){
+      cluster.classList.remove('firing');
+      cluster.querySelectorAll('.cyl').forEach(c=>c.classList.remove('hit'));
+    }
+    if(needle)needle.style.transform='rotate(-82deg)';
+    if(rpmTxt)rpmTxt.textContent='850 RPM (idle)';
+  },650);
+}
+
+function setAuthMode(mode){
+  S.authMode=mode;S.otpSent=false;S.otpDemoHint='';S.otpCode='';
+  render();
+  if(!S.user&&S.screen==='intro')startIntroSequence();
+}
+
+async function requestOtp(){
+  const errEl=document.getElementById('login-err');
+  if(errEl)errEl.textContent='';
+  const email=S.loginEmail.trim().toLowerCase();
+  if(!/^\S+@\S+\.\S+$/.test(email)){
+    if(errEl)errEl.textContent='Enter a valid email address first.';
+    return;
+  }
+  try{
+    if(S.mode==='sqlite'){
+      const res=await api('/api/auth/request-otp',{
+        method:'POST',
+        body:JSON.stringify({email,password:S.loginPass,checkPassword:S.authMode==='password_otp'})
+      });
+      S.otpSent=true;
+      S.otpDemoHint=res.demoOtp;
+      toast('6-digit OTP dispatched to '+res.email);
+    }else{
+      const u=USERS.find(x=>x.email.toLowerCase()===email);
+      if(!u)throw new Error('No account found for this email');
+      if(u.status!=='Active')throw new Error('Account is suspended');
+      if(S.authMode==='password_otp'&&(u.password||'demo1234')!==S.loginPass)throw new Error('Invalid password');
+      const code=String(Math.floor(100000+Math.random()*900000));
+      S.localOtpMap[email]={code,exp:Date.now()+300000};
+      S.otpSent=true;S.otpDemoHint=code;
+      localLog(u.name,'requested OTP verification code');
+      toast('6-digit OTP dispatched to '+email);
+    }
+    render();
+  }catch(e){
+    if(errEl)errEl.textContent=e.message;
+    toast(e.message,true);
+  }
+}
+
+function autofillOtp(){
+  if(!S.otpDemoHint)return;
+  S.otpCode=S.otpDemoHint;
+  const inp=document.getElementById('lg-otp');
+  if(inp){inp.value=S.otpDemoHint;onAuthKeystroke('otp',S.otpDemoHint);}
+  else render();
+}
+
+function playDashboardHandoff(userName,cb){
+  const ov=document.getElementById('vehicle-handoff');
+  const sub=document.getElementById('handoff-user');
+  if(sub)sub.textContent=`Welcome ${userName} — Loading live 200-supplier intelligence...`;
+  if(!ov){cb();return;}
+  ov.classList.remove('show');
+  void ov.offsetWidth;
+  ov.classList.add('show');
+  setTimeout(()=>{cb();},560);
+  setTimeout(()=>{ov.classList.remove('show');},980);
+}
+
+async function performLogin(demoRole){
+  const errEl=document.getElementById('login-err');
+  if(errEl)errEl.textContent='';
+  try{
+    if(S.mode==='sqlite'){
+      const payload=demoRole?{demoRole}:{authMode:S.authMode,email:S.loginEmail,password:S.loginPass,otp:S.otpCode};
+      const res=await api('/api/auth/login',{method:'POST',body:JSON.stringify(payload)});
+      const boot=await api('/api/bootstrap',{method:'GET'});
+      SUP=boot.suppliers||[];LOG=boot.logs||[];USERS=boot.users||[];S.summary=boot.summary||S.summary;
+      playDashboardHandoff(res.user.name,()=>{
+        S.user=res.user;S.screen='app';S.page='dash';S.otpSent=false;S.otpCode='';S.otpDemoHint='';
+        triggerSlideVehicle('Dashboard');render();
+      });
+    }else{
+      let u=null;
+      const email=S.loginEmail.trim().toLowerCase();
+      if(demoRole){
+        u=USERS.find(x=>x.role===demoRole)||USERS[0];
+      }else{
+        u=USERS.find(x=>x.email.toLowerCase()===email);
+        if(!u)throw new Error('Invalid email or credentials');
+        if((S.authMode==='password'||S.authMode==='password_otp')&&(u.password||'demo1234')!==S.loginPass){
+          throw new Error('Invalid email or password');
+        }
+        if(S.authMode==='email_otp'||S.authMode==='password_otp'){
+          const rec=S.localOtpMap[email];
+          if(!rec||rec.code!==S.otpCode||rec.exp<Date.now())throw new Error('Invalid or expired OTP code');
+          delete S.localOtpMap[email];
+        }
+      }
+      if(!u)throw new Error('Invalid credentials');
+      if(u.status!=='Active')throw new Error('Account is suspended');
+      localLog(u.name,'signed in ('+(demoRole||'auth:'+S.authMode)+')');
+      playDashboardHandoff(u.name,()=>{
+        S.user={id:u.id,name:u.name,email:u.email,role:u.role,department:u.department};
+        S.screen='app';S.page='dash';S.otpSent=false;S.otpCode='';S.otpDemoHint='';
+        triggerSlideVehicle('Dashboard');render();
+      });
+    }
+  }catch(e){
+    if(errEl)errEl.textContent=e.message;
+    toast(e.message,true);
+  }
+}
+
+async function logout(){
+  try{if(S.mode==='sqlite')await api('/api/auth/logout',{method:'POST'});}catch(e){}
+  if(S.mode!=='sqlite'&&S.user)localLog(S.user.name,'signed out');
+  S.user=null;S.loginEmail='';S.loginPass='';S.otpCode='';S.otpSent=false;S.otpDemoHint='';
+  S.screen='login';startAssemblySequence();render();
+}
+
+/* ================= FULL-SCREEN AMG GT INTRO (SCATTER -> ASSEMBLE -> DRIFT RIGHT -> LOGIN) ================= */
+function amgGtSvgDefs(){
+  return`<svg width="0" height="0" style="position:absolute">
+    <defs>
+      <linearGradient id="amgMatteBody" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#a8afb8"/>
+        <stop offset="38%" stop-color="#717882"/>
+        <stop offset="72%" stop-color="#454b53"/>
+        <stop offset="100%" stop-color="#22262b"/>
+      </linearGradient>
+      <linearGradient id="amgHoodShade" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#cfd5dd" stop-opacity=".55"/>
+        <stop offset="100%" stop-color="#23272c" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="amgGlass" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#5a7696"/>
+        <stop offset="50%" stop-color="#192330"/>
+        <stop offset="100%" stop-color="#0b1017"/>
+      </linearGradient>
+      <linearGradient id="amgMetal" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#bcc4cf"/>
+        <stop offset="50%" stop-color="#697380"/>
+        <stop offset="100%" stop-color="#313740"/>
+      </linearGradient>
+      <linearGradient id="amgBeam" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#e8f6ff" stop-opacity=".75"/>
+        <stop offset="100%" stop-color="#e8f6ff" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+  </svg>`;
+}
+
+function renderIntro(){
+  return`<div id="intro-stage" class="intro-stage ${S.introPhase}">
+    <div class="intro-hud-top">
+      <div class="row">
+        <div class="logo" style="background:#D4AF6A;color:#141414;font-family:Georgia,serif">A</div>
+        <div>
+          <div style="font-family:Georgia,serif;font-size:16px;letter-spacing:.16em;text-transform:uppercase">AUBERGE RiskOS</div>
+          <div style="font-size:10px;letter-spacing:.18em;color:#9BA7BA;text-transform:uppercase">Automotive Tier-1 Due Diligence</div>
+        </div>
+      </div>
+      <div class="intro-steps">
+        <span class="intro-step on">01 Scattered Parts</span>
+        <span class="intro-step">02 Car Formation</span>
+        <span class="intro-step">03 V8 Biturbo Ignition</span>
+        <span class="intro-step">04 Power Drift &amp; Login →</span>
+      </div>
+      <div class="row">
+        <button id="intro-sound-btn" class="btn sm" style="background:#161F2E;border-color:#2D3B50;color:#F2F5F9" onclick="toggleIntroSound()">${S.soundOn?'🔊 V8 Audio: ON':'🔇 V8 Audio: OFF'}</button>
+        <button class="btn sm p" onclick="skipIntro()">Skip Intro →</button>
+      </div>
+    </div>
+
+    <div class="intro-arena">
+      <div class="intro-asphalt"></div>
+      <div class="intro-dashes"></div>
+      <div class="skid-marks"></div>
+      <div class="drift-smoke">
+        <span class="smoke-puff"></span><span class="smoke-puff"></span>
+        <span class="smoke-puff"></span><span class="smoke-puff"></span>
+      </div>
+
+      <div class="amg-rig">
+        ${amgGtSvgDefs()}
+        <div class="amg-lock-flash"></div>
+
+        <!-- 1. AMG Carbon Splitter & Undercarriage -->
+        <div class="amg-part amg-chassis">
+          <svg viewBox="0 0 540 210">
+            <ellipse cx="270" cy="176" rx="220" ry="10" fill="#000" opacity=".45"/>
+            <path d="M40 148 L496 148 L510 158 L32 158 Z" fill="#181c22" stroke="#0d0f14" stroke-width="2"/>
+            <path d="M464 148 L514 152 L506 160 L458 158 Z" fill="#101318" stroke="#D4AF6A" stroke-width="1"/>
+            <rect x="26" y="148" width="24" height="8" rx="2" fill="#11151b"/>
+            <line x1="120" y1="153" x2="420" y2="153" stroke="#D4AF6A" stroke-width="2" stroke-dasharray="12 6"/>
+          </svg>
+          <span class="amg-callout" style="left:28px;top:128px">AMG Carbon Splitter &amp; Chassis</span>
+        </div>
+
+        <!-- 2. V8 Biturbo Engine Block -->
+        <div class="amg-part amg-engine">
+          <svg viewBox="0 0 540 210">
+            <rect x="316" y="92" width="96" height="52" rx="6" fill="url(#amgMetal)" stroke="#13171d" stroke-width="2"/>
+            <rect x="324" y="83" width="80" height="11" rx="3" fill="#232830" stroke="#D4AF6A" stroke-width="1.2"/>
+            <text x="364" y="91" text-anchor="middle" font-size="6.5" font-weight="700" fill="#D4AF6A" letter-spacing="1">AMG V8 BITURBO</text>
+            <line x1="332" y1="101" x2="332" y2="134" stroke="#D4AF6A" stroke-width="4" stroke-linecap="round"/>
+            <line x1="348" y1="101" x2="348" y2="134" stroke="#D4AF6A" stroke-width="4" stroke-linecap="round"/>
+            <line x1="364" y1="101" x2="364" y2="134" stroke="#D4AF6A" stroke-width="4" stroke-linecap="round"/>
+            <line x1="380" y1="101" x2="380" y2="134" stroke="#D4AF6A" stroke-width="4" stroke-linecap="round"/>
+            <line x1="396" y1="101" x2="396" y2="134" stroke="#D4AF6A" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+          <span class="amg-callout" style="left:308px;top:58px">Handcrafted V8 Biturbo</span>
+        </div>
+
+        <!-- 3. Forged Pistons & Twin Turbos -->
+        <div class="amg-part amg-pistons">
+          <svg viewBox="0 0 540 210">
+            <rect x="330" y="60" width="14" height="19" rx="2" fill="#dce2eb" stroke="#1b2028" stroke-width="1.5"/>
+            <line x1="337" y1="79" x2="337" y2="95" stroke="#D4AF6A" stroke-width="3.5"/>
+            <rect x="354" y="54" width="14" height="19" rx="2" fill="#dce2eb" stroke="#1b2028" stroke-width="1.5"/>
+            <line x1="361" y1="73" x2="361" y2="95" stroke="#68B89B" stroke-width="3.5"/>
+            <rect x="378" y="62" width="14" height="19" rx="2" fill="#dce2eb" stroke="#1b2028" stroke-width="1.5"/>
+            <line x1="385" y1="81" x2="385" y2="95" stroke="#D4AF6A" stroke-width="3.5"/>
+            <circle cx="300" cy="116" r="15" fill="url(#amgMetal)" stroke="#14181e" stroke-width="2"/>
+            <circle cx="300" cy="116" r="7" fill="#181c22"/>
+            <circle cx="300" cy="116" r="3" fill="#D4AF6A"/>
+          </svg>
+          <span class="amg-callout" style="left:290px;top:30px">Forged Pistons &amp; Turbos</span>
+        </div>
+
+        <!-- 4. Satin Matte Grey Mercedes-AMG GT Coupe Body Shell -->
+        <div class="amg-part amg-body">
+          <svg viewBox="0 0 540 210">
+            <!-- Long muscular GT hood, fastback roof & rear haunch -->
+            <path d="M36 144 L36 118 L52 102 L94 94 Q130 56 196 52 L286 52 Q324 54 364 88 L474 100 Q502 106 508 130 L504 148 L434 148 A40 40 0 0 0 354 148 L182 148 A40 40 0 0 0 102 148 L36 148 Z"
+              fill="url(#amgMatteBody)" stroke="#161a20" stroke-width="2.4"/>
+            <!-- Satin hood highlight & twin power domes -->
+            <path d="M300 84 Q388 86 468 98 L450 104 Q375 94 294 94 Z" fill="url(#amgHoodShade)"/>
+            <path d="M312 91 Q390 92 454 102" fill="none" stroke="#dde3eb" stroke-opacity=".42" stroke-width="1.6"/>
+            <!-- Curved fastback side glass + specular reflection -->
+            <path d="M138 92 Q166 60 208 58 L282 58 Q314 60 344 91 Z" fill="url(#amgGlass)" stroke="#151a22" stroke-width="1.8"/>
+            <line x1="234" y1="58" x2="228" y2="91" stroke="#0d1117" stroke-width="5"/>
+            <path d="M158 88 L186 63 L202 63 L174 88 Z" fill="#fff" opacity=".18"/>
+            <!-- Gloss black side mirror -->
+            <path d="M310 89 L328 84 L331 94 L310 95 Z" fill="#12151a"/>
+            <!-- V8 BITURBO fender vent -->
+            <rect x="298" y="106" width="26" height="9" rx="2" fill="#151920" stroke="#9ea6b2" stroke-width="1"/>
+            <line x1="303" y1="110.5" x2="320" y2="110.5" stroke="#cfd6df" stroke-width="1.2"/>
+            <!-- Sculpted side character line & door handle -->
+            <path d="M74 114 Q215 104 342 122" fill="none" stroke="#e4e9f0" stroke-opacity=".26" stroke-width="1.8"/>
+            <rect x="234" y="106" width="20" height="4.5" rx="2" fill="#20252c"/>
+            <!-- Front lower AMG air intake -->
+            <path d="M474 126 L504 129 L500 144 L468 144 Z" fill="#101318"/>
+          </svg>
+          <span class="amg-callout" style="left:168px;top:24px">Satin Matte AMG GT Shell</span>
+        </div>
+
+        <!-- 5. Diamond Grille, Chrome Wing & 3-Point Star Emblem -->
+        <div class="amg-part amg-grille">
+          <svg viewBox="0 0 540 210">
+            <path d="M492 114 L511 118 L508 134 L488 132 Z" fill="#11151b" stroke="#89929e" stroke-width="1.2"/>
+            <line x1="490" y1="124" x2="509" y2="126" stroke="#e5ebf2" stroke-width="2"/>
+            <circle cx="500" cy="125" r="5.5" fill="#181c22" stroke="#f0f4f8" stroke-width="1.3"/>
+            <path d="M500 120 L500 125 L496 128 M500 125 L504 128" stroke="#f0f4f8" stroke-width="1.2" fill="none"/>
+            <rect x="488" y="136" width="18" height="6" rx="1" fill="#f3f5f8"/>
+          </svg>
+          <span class="amg-callout" style="left:410px;top:84px">Diamond Star Grille</span>
+        </div>
+
+        <!-- 6. Swept Matrix LED Headlights & DRL Eyebrow -->
+        <div class="amg-part amg-optics">
+          <svg viewBox="0 0 540 210">
+            <polygon points="500,108 548,92 548,132 500,120" fill="url(#amgBeam)"/>
+            <path d="M460 104 Q484 103 498 110 L492 118 Q472 114 456 112 Z" fill="#eef7ff" stroke="#7c8a99" stroke-width="1"/>
+            <path d="M462 106 Q483 105 496 111" fill="none" stroke="#ffffff" stroke-width="2"/>
+            <rect x="37" y="109" width="22" height="7" rx="2.5" fill="#e04634" stroke="#6b1810" stroke-width="1"/>
+          </svg>
+          <span class="amg-callout" style="left:428px;top:138px">Swept LED Optics</span>
+        </div>
+
+        <!-- 7. Gloss-Black 5-Spoke AMG Wheels with Silver Rim Lip & Drilled Rotors -->
+        <div class="amg-part amg-wheels">
+          <svg viewBox="0 0 540 210">
+            <g class="amg-wheel-spin">
+              <circle cx="142" cy="150" r="34" fill="#101216" stroke="#050608" stroke-width="2"/>
+              <circle cx="142" cy="150" r="24" fill="#0d0f13" stroke="#e2e7ef" stroke-width="2.2"/>
+              <circle cx="142" cy="150" r="17" fill="#2a3038"/>
+              <path d="M126 144 A17 17 0 0 1 141 133" fill="none" stroke="#c83c2b" stroke-width="4.5" stroke-linecap="round"/>
+              <path d="M142 127 L142 173 M120 142 L164 158 M164 142 L120 158 M128 169 L156 131 M156 169 L128 131" stroke="#16191f" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="142" cy="150" r="5" fill="#d5dce5"/>
+            </g>
+            <g class="amg-wheel-spin">
+              <circle cx="394" cy="150" r="34" fill="#101216" stroke="#050608" stroke-width="2"/>
+              <circle cx="394" cy="150" r="24" fill="#0d0f13" stroke="#e2e7ef" stroke-width="2.2"/>
+              <circle cx="394" cy="150" r="17" fill="#2a3038"/>
+              <path d="M378 144 A17 17 0 0 1 393 133" fill="none" stroke="#c83c2b" stroke-width="4.5" stroke-linecap="round"/>
+              <path d="M394 127 L394 173 M372 142 L416 158 M416 142 L372 158 M380 169 L408 131 M408 169 L380 131" stroke="#16191f" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="394" cy="150" r="5" fill="#d5dce5"/>
+            </g>
+          </svg>
+          <span class="amg-callout" style="left:194px;top:172px">5-Spoke AMG Forged Alloys</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="row sb" style="z-index:5;flex-wrap:wrap">
+      <span class="mut" style="color:#9BA7BA">Satin Matte Grey AMG GT Coupe Assembly &rarr; Power Drift Entry</span>
+      <span class="mut" style="color:#D4AF6A">Launching Portal Authentication...</span>
+    </div>
+  </div>`;
+}
+
+/* ================= LANDING PAGE (AUBERGE RiskOS EDITORIAL) ================= */
+function renderLanding(){
+  const simScore=riskOf({delivery:S.sim.delivery,quality:S.sim.quality,complaints:S.sim.complaints,fin:S.sim.fin,comp:S.sim.comp,docs:{gst:{st:S.sim.docOk?'Verified':'Missing'},lic:{st:'Verified'},cert:{st:'Verified'}}});
+  return`<div class="land">
+    <nav class="land-nav">
+      <div class="row"><div class="logo" style="font-family:Georgia,serif">A</div><div><b style="font-family:Georgia,serif;font-size:18px;letter-spacing:.14em;text-transform:uppercase">AUBERGE RiskOS</b><div class="mut" style="font-size:10px;letter-spacing:.16em;text-transform:uppercase">Procurement Intelligence</div></div><span class="chip t-ac">${S.mode==='sqlite'?'SQLite Live DB':'Offline Persistent'}</span></div>
+      <div class="row">
+        <button class="ib" onclick="cycleTheme()" title="Theme: ${S.th}" aria-label="Toggle theme"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="${ICO.th}"/></svg></button>
+        <button class="btn" onclick="goScreen('intro')">Replay AMG GT Intro</button>
+        <button class="btn p" onclick="goScreen('login')">Enter RiskOS →</button>
+      </div>
+    </nav>
+    <section class="land-hero">
+      <div>
+        <div class="badge">Enterprise Automotive Supply Chain Governance</div>
+        <h1 class="hero-title">Precision Supplier Due Diligence &amp; Explainable Risk Intelligence.</h1>
+        <p class="mut" style="font-size:15px;max-width:540px;margin-bottom:22px">
+          Built for global automotive manufacturing networks managing ${S.summary.total}+ Tier-1 and Tier-2 suppliers. Replace fragmented spreadsheets with IATF 16949 compliance verification, live OTIF quality &amp; delivery scoring, and auditable procurement governance.
+        </p>
+        <div class="row" style="flex-wrap:wrap;gap:12px;margin-bottom:26px">
+          <button class="btn p" style="padding:10px 18px" onclick="goScreen('login')">Sign In to AUBERGE RiskOS →</button>
+          <button class="btn" style="padding:10px 16px" onclick="document.getElementById('land-features').scrollIntoView({behavior:'smooth'})">Explore Architecture</button>
+        </div>
+        <div class="g3">
+          <div class="card kpi"><span>Active Automotive Vendors</span><b>${S.summary.total}+</b><i>6 OEM categories</i></div>
+          <div class="card kpi"><span>Approved Partners</span><b class="t-low">${S.summary.approved}</b><i>IATF 16949 validated</i></div>
+          <div class="card kpi"><span>High-Risk Alerts</span><b class="t-high">${S.summary.high}</b><i>Hard-flag protected</i></div>
+        </div>
+      </div>
+      <div class="glassbg">
+        <div class="glass">
+          <h3>Live Deterministic Engine Preview</h3>
+          <p class="mut" style="margin-bottom:12px">Test automated risk attribution rules before entering the workspace.</p>
+          <div style="margin-bottom:10px"><div class="row sb"><label>On-Time In-Full (OTIF) Delivery</label><b>${S.sim.delivery}%</b></div><input type="range" min="40" max="100" value="${S.sim.delivery}" oninput="S.sim.delivery=+this.value;renderLandingSim()"></div>
+          <div style="margin-bottom:10px"><div class="row sb"><label>Quality Audit Rating</label><b>${S.sim.quality}/100</b></div><input type="range" min="40" max="100" value="${S.sim.quality}" oninput="S.sim.quality=+this.value;renderLandingSim()"></div>
+          <div style="margin-bottom:10px"><div class="row sb"><label>Quality Non-Conformances</label><b>${S.sim.complaints}</b></div><input type="range" min="0" max="8" value="${S.sim.complaints}" oninput="S.sim.complaints=+this.value;renderLandingSim()"></div>
+          <label class="row" style="color:var(--tx);margin:10px 0"><input type="checkbox" style="width:auto" ${S.sim.docOk?'checked':''} onchange="S.sim.docOk=this.checked;renderLandingSim()"> All mandatory filings verified (Reg, Tax, IATF 16949)</label>
+          <div id="land-sim-out" class="li" style="margin-top:10px;padding-top:12px">
+            <div><b style="font-size:26px" class="t-${TN[simScore.band]}">${simScore.score}</b><span class="mut">/100</span></div>
+            ${rchip(simScore.band)}
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="land-features" class="land-sec">
+      <h2 class="sec-title" style="font-family:Georgia,serif;font-size:26px;font-weight:400;margin-bottom:16px">End-to-End Vendor Qualification Architecture</h2>
+      <div class="g3">
+        <div class="card"><h3>1. Statutory &amp; IATF Verification</h3><p class="mut">Track GST/Tax filings, Corporate Registration, and IATF 16949 certs with real binary vault storage and in-app preview.</p></div>
+        <div class="card"><h3>2. Explainable AI Risk Engine</h3><p class="mut">Zero black-box guessing: hard flags for missing/expired docs, weighted complaint penalties, and multi-month risk trajectory charts.</p></div>
+        <div class="card"><h3>3. Executive Approval Governance</h3><p class="mut">Structured 5-stage qualification lifecycle requiring documented executive justification when reviewing high-risk vendors.</p></div>
+        <div class="card"><h3>4. Executive Analytics &amp; CSV</h3><p class="mut">Portfolio trend line chart, document compliance breakdown, category risk matrix, and one-click CSV register export.</p></div>
+        <div class="card"><h3>5. Admin User Governance</h3><p class="mut">Create, suspend, promote, or remove procurement managers, administrators, and auditors with OTP &amp; password auth.</p></div>
+        <div class="card"><h3>6. 5-Step Supplier Onboarding</h3><p class="mut">Guided registration wizard with inline validation that queues newly onboarded vendors directly into risk assessment.</p></div>
+      </div>
+    </section>
+  </div>`;
+}
+function renderLandingSim(){
+  const r=riskOf({delivery:S.sim.delivery,quality:S.sim.quality,complaints:S.sim.complaints,fin:S.sim.fin,comp:S.sim.comp,docs:{gst:{st:S.sim.docOk?'Verified':'Missing'},lic:{st:'Verified'},cert:{st:'Verified'}}});
+  const el=document.getElementById('land-sim-out');
+  if(el)el.innerHTML=`<div><b style="font-size:26px" class="t-${TN[r.band]}">${r.score}</b><span class="mut">/100</span></div>${rchip(r.band)}`;
+  else render();
+}
+
+/* ================= ANIMATED LOGIN PAGE (MANUAL TYPING ONLY + AMG GT PREVIEW) ================= */
+function renderLogin(){
+  const needPw=S.authMode==='password'||S.authMode==='password_otp';
+  const needOtp=S.authMode==='email_otp'||S.authMode==='password_otp';
+  return`<div class="lg">
+    <div id="assembly-stage" class="assembly-stage ${S.assemblyPhase}">
+      <div class="row sb" style="position:relative;z-index:2">
+        <span class="mut" id="assembly-status">${S.assemblyPhase==='shuffled'?'Phase 1/3: AMG GT components scattered':S.assemblyPhase==='assembled'?'Phase 2/3: Satin Matte AMG GT assembled':'Phase 3/3: AMG GT Coupe in motion'}</span>
+        <div class="row">
+          <button class="btn sm" onclick="goScreen('intro')">↻ Replay Drift Intro</button>
+          <button class="btn sm" onclick="goScreen('landing')">Platform Overview</button>
+        </div>
+      </div>
+      <div class="assembly-spark"></div>
+      <div class="road"></div>
+      <div class="road-dashes"></div>
+      <div class="car-rig">
+        ${amgGtSvgDefs()}
+        <div class="cpart p-chassis">
+          <svg viewBox="0 0 360 148">
+            <ellipse cx="180" cy="126" rx="142" ry="7" fill="#000" opacity=".32"/>
+            <path d="M26 103 L334 103 L342 111 L22 111 Z" fill="#181c22" stroke="#0d0f14" stroke-width="1.5"/>
+            <line x1="88" y1="107" x2="274" y2="107" stroke="var(--ac)" stroke-width="2" stroke-dasharray="10 5"/>
+          </svg>
+          <span class="part-tag" style="left:16px;top:92px">AMG Carbon Chassis</span>
+        </div>
+        <div class="cpart p-engine">
+          <svg viewBox="0 0 360 148">
+            <rect x="218" y="66" width="58" height="36" rx="5" fill="url(#amgMetal)" stroke="#1b2028" stroke-width="1.8"/>
+            <rect x="223" y="60" width="48" height="8" rx="3" fill="#232830" stroke="#D4AF6A" stroke-width="1"/>
+            <line x1="229" y1="73" x2="229" y2="95" stroke="#D4AF6A" stroke-width="3" stroke-linecap="round"/>
+            <line x1="240" y1="73" x2="240" y2="95" stroke="#D4AF6A" stroke-width="3" stroke-linecap="round"/>
+            <line x1="251" y1="73" x2="251" y2="95" stroke="#D4AF6A" stroke-width="3" stroke-linecap="round"/>
+            <line x1="262" y1="73" x2="262" y2="95" stroke="#D4AF6A" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <span class="part-tag" style="left:212px;top:40px">V8 Biturbo Block</span>
+        </div>
+        <div class="cpart p-pistons">
+          <svg viewBox="0 0 360 148">
+            <rect x="226" y="45" width="10" height="14" rx="2" fill="#d9dfe8" stroke="#222" stroke-width="1.2"/>
+            <line x1="231" y1="59" x2="231" y2="70" stroke="#d4af6a" stroke-width="3"/>
+            <rect x="242" y="40" width="10" height="14" rx="2" fill="#d9dfe8" stroke="#222" stroke-width="1.2"/>
+            <line x1="247" y1="54" x2="247" y2="70" stroke="#68b89b" stroke-width="3"/>
+            <rect x="258" y="46" width="10" height="14" rx="2" fill="#d9dfe8" stroke="#222" stroke-width="1.2"/>
+            <line x1="263" y1="60" x2="263" y2="70" stroke="#d4af6a" stroke-width="3"/>
+          </svg>
+          <span class="part-tag" style="left:222px;top:18px">Forged Pistons</span>
+        </div>
+        <div class="cpart p-turbo">
+          <svg viewBox="0 0 360 148">
+            <circle cx="195" cy="84" r="12" fill="url(#amgMetal)" stroke="#1b2028" stroke-width="1.8"/>
+            <circle cx="195" cy="84" r="6" fill="#232830"/>
+            <circle cx="195" cy="84" r="2.5" fill="var(--ac)"/>
+          </svg>
+          <span class="part-tag" style="left:156px;top:52px">Twin Turbo</span>
+        </div>
+        <div class="cpart p-body">
+          <svg viewBox="0 0 360 148">
+            <path d="M24 102 L24 84 L36 74 L64 68 Q90 41 134 38 L196 38 Q224 40 250 64 L322 72 Q338 76 341 93 L339 105 L292 105 A26 26 0 0 0 240 105 L122 105 A26 26 0 0 0 70 105 L24 105 Z"
+              fill="url(#amgMatteBody)" stroke="#161a20" stroke-width="2"/>
+            <path d="M94 67 Q114 44 142 42 L194 42 Q216 44 236 66 Z" fill="url(#amgGlass)" stroke="#151a22" stroke-width="1.5"/>
+            <line x1="160" y1="42" x2="156" y2="66" stroke="#0e131b" stroke-width="3.5"/>
+            <path d="M108 63 L126 47 L136 47 L118 63 Z" fill="#fff" opacity=".16"/>
+            <path d="M210 64 L222 60 L224 67 L210 68 Z" fill="#12151a"/>
+            <rect x="202" y="76" width="18" height="6" rx="1.5" fill="#151920" stroke="#9ea6b2" stroke-width=".8"/>
+            <path d="M50 82 Q155 75 236 86" fill="none" stroke="#e4e9f0" stroke-opacity=".26" stroke-width="1.5"/>
+            <rect x="328" y="83" width="11" height="12" rx="1.5" fill="#11151b"/>
+            <circle cx="334" cy="89" r="3.5" fill="#181c22" stroke="#f0f4f8" stroke-width="1"/>
+          </svg>
+          <span class="amg-callout part-tag" style="left:110px;top:16px">AMG GT Matte Shell</span>
+        </div>
+        <div class="cpart p-optics">
+          <svg viewBox="0 0 360 148">
+            <polygon points="336,78 362,68 362,94 336,86" fill="url(#amgBeam)"/>
+            <path d="M308 75 Q324 74 334 79 L330 85 Q316 82 306 81 Z" fill="#eef7ff" stroke="#7c8a99" stroke-width=".9"/>
+            <rect x="24" y="77" width="16" height="6" rx="2" fill="#df4b38"/>
+          </svg>
+          <span class="part-tag" style="left:294px;top:48px">Matrix LEDs</span>
+        </div>
+        <div class="cpart p-wheels">
+          <svg viewBox="0 0 360 148">
+            <g class="wheel-spin">
+              <circle cx="96" cy="107" r="23" fill="#101216" stroke="#050608" stroke-width="2"/>
+              <circle cx="96" cy="107" r="16" fill="#0d0f13" stroke="#e2e7ef" stroke-width="1.8"/>
+              <circle cx="96" cy="107" r="11" fill="#2a3038"/>
+              <path d="M85 103 A11 11 0 0 1 95 96" fill="none" stroke="#c83c2b" stroke-width="3.2" stroke-linecap="round"/>
+              <path d="M96 92 L96 122 M82 102 L110 112 M110 102 L82 112 M87 120 L105 94 M105 120 L87 94" stroke="#16191f" stroke-width="2.8"/>
+              <circle cx="96" cy="107" r="3.5" fill="#d5dce5"/>
+            </g>
+            <g class="wheel-spin">
+              <circle cx="266" cy="107" r="23" fill="#101216" stroke="#050608" stroke-width="2"/>
+              <circle cx="266" cy="107" r="16" fill="#0d0f13" stroke="#e2e7ef" stroke-width="1.8"/>
+              <circle cx="266" cy="107" r="11" fill="#2a3038"/>
+              <path d="M255 103 A11 11 0 0 1 265 96" fill="none" stroke="#c83c2b" stroke-width="3.2" stroke-linecap="round"/>
+              <path d="M266 92 L266 122 M252 102 L280 112 M280 102 L252 112 M257 120 L275 94 M275 120 L257 94" stroke="#16191f" stroke-width="2.8"/>
+              <circle cx="266" cy="107" r="3.5" fill="#d5dce5"/>
+            </g>
+          </svg>
+          <span class="part-tag" style="left:144px;top:114px">5-Spoke AMG Alloys</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card lg-card">
+      <div class="row sb" style="margin-bottom:10px">
+        <div class="row"><div class="logo" style="font-family:Georgia,serif">A</div><b style="font-family:Georgia,serif;letter-spacing:.14em;text-transform:uppercase">AUBERGE RiskOS</b></div>
+        <button class="ib" onclick="cycleTheme()" title="Theme: ${S.th}" aria-label="Toggle theme"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="${ICO.th}"/></svg></button>
+      </div>
+      <h2>Enterprise Portal Authentication</h2>
+      <p class="mut" style="margin-bottom:12px">Type your corporate credentials manually below (Password + OTP, Password, or Email OTP).</p>
+
+      <div class="auth-tabs" role="tablist" aria-label="Authentication method">
+        <button class="auth-tab ${S.authMode==='password_otp'?'on':''}" onclick="setAuthMode('password_otp')">Password + OTP</button>
+        <button class="auth-tab ${S.authMode==='password'?'on':''}" onclick="setAuthMode('password')">Password Only</button>
+        <button class="auth-tab ${S.authMode==='email_otp'?'on':''}" onclick="setAuthMode('email_otp')">Email OTP</button>
+      </div>
+
+      <div class="${needPw?'g2':''}" style="margin-bottom:12px">
+        <div>
+          <label>Corporate Email *</label>
+          <input id="lg-email" type="email" autocomplete="off" value="${esc(S.loginEmail)}" oninput="onAuthKeystroke('email',this.value)" placeholder="Type email manually" aria-label="Email">
+        </div>
+        ${needPw?`<div>
+          <label>Password *</label>
+          <input id="lg-pass" type="password" autocomplete="new-password" value="${esc(S.loginPass)}" oninput="onAuthKeystroke('pass',this.value)" placeholder="Type password manually" aria-label="Password">
+        </div>`:''}
+      </div>
+
+      ${needOtp?`<div style="margin-bottom:12px">
+        <div class="row sb" style="margin-bottom:4px">
+          <label style="margin:0">6-Digit OTP Verification Code</label>
+          <button class="btn sm" onclick="requestOtp()">${S.otpSent?'↻ Resend OTP':'Send OTP Code'}</button>
+        </div>
+        ${S.otpSent?`<div class="otp-inbox">
+          <div><b style="font-size:12px">OTP Dispatched:</b> <code style="font-size:14px;font-weight:700;letter-spacing:2px;color:var(--ac)">${esc(S.otpDemoHint)}</code></div>
+          <span class="mut">Type the 6-digit code below</span>
+        </div>`:''}
+        <input id="lg-otp" inputmode="numeric" autocomplete="off" maxlength="6" value="${esc(S.otpCode)}" oninput="onAuthKeystroke('otp',this.value)" placeholder="Enter 6-digit OTP manually" aria-label="6-digit OTP code">
+      </div>`:''}
+
+      <div id="type-cluster" class="type-cluster">
+        <div class="row sb">
+          <div class="rpm-wrap">
+            <svg width="56" height="36" viewBox="0 0 60 38">
+              <path d="M8 32 A 22 22 0 1 1 52 32" fill="none" stroke="var(--bd)" stroke-width="5" stroke-linecap="round"/>
+              <path d="M8 32 A 22 22 0 0 1 46 14" fill="none" stroke="var(--ac)" stroke-width="5" stroke-linecap="round" opacity=".5"/>
+              <g id="rpm-needle" class="rpm-needle" style="transform:rotate(-82deg)">
+                <line x1="30" y1="30" x2="30" y2="11" stroke="var(--high)" stroke-width="2.4" stroke-linecap="round"/>
+                <circle cx="30" cy="30" r="3.5" fill="var(--tx)"/>
+              </g>
+            </svg>
+            <div>
+              <div style="font-size:11px;font-weight:700">V8 Typing Ignition Telemetry</div>
+              <div id="rpm-val" class="mut">850 RPM (idle)</div>
+            </div>
+          </div>
+          <div class="cyls" title="Live keystroke firing cylinders">
+            <div class="cyl"><i></i></div><div class="cyl"><i></i></div>
+            <div class="cyl"><i></i></div><div class="cyl"><i></i></div>
+          </div>
+        </div>
+        <div class="row sb" style="margin-top:8px">
+          <span id="email-telemetry-badge" class="chip ${/^\S+@\S+\.\S+$/.test(S.loginEmail.trim())?'t-low':'t-med'}">${/^\S+@\S+\.\S+$/.test(S.loginEmail.trim())?'Signal Locked ('+S.loginEmail.length+' chars) ✓':'Awaiting manual input...'}</span>
+          <span class="mut">Type email, password or OTP</span>
+        </div>
+        <div id="key-trail" class="key-trail"></div>
+      </div>
+
+      <div id="login-err" class="err" style="margin-bottom:8px"></div>
+      <button class="btn p" style="width:100%;margin-bottom:10px" onclick="performLogin(null)">${needOtp&&!S.otpSent?'Sign In (Send OTP first)':'Authenticate &amp; Enter AUBERGE RiskOS →'}</button>
+
+      <details style="font-size:12px;color:var(--tx2);background:var(--el);border:1px solid var(--bd);border-radius:8px;padding:8px 10px">
+        <summary style="cursor:pointer;font-weight:600;color:var(--tx)">Registered Accounts Reference (Type Manually)</summary>
+        <div style="margin-top:6px;line-height:1.6">
+          <div><b>Manager:</b> <code>e.vance@auberge-auto.com</code> or <code>manager@company.com</code></div>
+          <div><b>System Admin:</b> <code>m.thorne@auberge-auto.com</code> or <code>admin@company.com</code></div>
+          <div><b>Password:</b> <code>demo1234</code></div>
+        </div>
+      </details>
+    </div>
+  </div>`;
+}
+
+/* ================= CORE APP RENDERER ================= */
+function render(){
+  const root=document.getElementById('root');
+  if(!S.user){
+    root.innerHTML=S.screen==='intro'?renderIntro():S.screen==='login'?renderLogin():renderLanding();
+    return;
+  }
+  const adm=S.user.role==='admin';
+  if((S.page==='users'||S.page==='audit')&&!adm)S.page='dash';
+  const nav=NAV.filter(n=>!n[3]||adm).map(n=>
+    n[0]==='g'
+      ?`<div class="gh">${n[1]}</div>`
+      :`<button class="nv ${S.page===n[0]?'on':''}" onclick="go('${n[0]}')" title="${n[1]}">${ic(n[2])}<span class="lb">${n[1]}</span></button>`
+  ).join('');
+  const slideCls=S.slideAnim?'slide-enter':'';
+  S.slideAnim=false;
+
+  root.innerHTML=`<div class="app">
+    <aside class="${S.col?'c':''} ${S.open?'open':''}">
+      <div class="brand"><div class="logo" style="font-family:Georgia,serif">A</div><span class="lb" style="letter-spacing:.12em;text-transform:uppercase">AUBERGE RiskOS</span></div>
+      ${nav}
+      <div class="sp"></div>
+      <button class="nv ${S.page==='settings'?'on':''}" onclick="go('settings')">${ic('st')}<span class="lb">Settings</span></button>
+      <button class="nv ${S.page==='help'?'on':''}" onclick="go('help')">${ic('hp')}<span class="lb">Help & Support</span></button>
+      <button class="nv" onclick="cycleTheme()">${ic('th')}<span class="lb">Theme: ${S.th}</span></button>
+      <div class="nv" title="${esc(S.user.email)}">${ic('us')}<span class="lb">${esc(S.user.name)} (${S.user.role})</span></div>
+      <button class="nv" onclick="logout()">${ic('lo')}<span class="lb">Logout</span></button>
+      <button class="nv" onclick="S.col=!S.col;render()" title="Collapse sidebar">${ic('cl')}<span class="lb">Collapse</span></button>
+    </aside>
+    <main>
+      <header>
+        <button class="ib mb" onclick="S.open=!S.open;render()" aria-label="Menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="${ICO.mn}"/></svg></button>
+        <div><h1>${TITLES[S.page]}</h1><div class="bc">AUBERGE RiskOS / ${TITLES[S.page]} · <span class="t-ac">${S.mode==='sqlite'?'SQLite DB':'LocalStorage DB'}</span></div></div>
+        <input class="srch" placeholder="Search suppliers" aria-label="Global search" onchange="S.q=this.value;S.pn=1;go('suppliers')">
+        <button class="ib" onclick="cycleTheme()" title="Theme: ${S.th}" aria-label="Toggle theme"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="${ICO.th}"/></svg></button>
+        <button class="ib" aria-label="Notifications" onclick="toast('${SUP.filter(s=>rk(s).band==='High'&&s.status==='Pending').length} high-risk suppliers awaiting decision')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="${ICO.bl}"/></svg></button>
+      </header>
+      <section id="pg" class="${slideCls}">${PAGES[S.page]()}</section>
+    </main>
+  </div>`;
+  if(PAGES.after[S.page])PAGES.after[S.page]();
+}
+
+const sel=()=>SUP.find(s=>s.id==S.sel)||SUP[0];
+const picker=()=>`<div class="row" style="margin-bottom:14px;flex-wrap:wrap"><label style="margin:0">Supplier</label><select style="max-width:360px" onchange="S.sel=+this.value;triggerSlideVehicle('Supplier #'+this.value);render()">${SUP.map(s=>`<option value="${s.id}" ${s.id==S.sel?'selected':''}>${esc(s.name)} (${s.cat})</option>`).join('')}</select></div>`;
+function donut(parts){
+  const T=parts.reduce((a,p)=>a+p.v,0)||1;let o=0;const C=2*Math.PI*40;
+  return`<svg viewBox="0 0 100 100" width="150" height="150" role="img" aria-label="Risk distribution"><g transform="rotate(-90 50 50)" fill="none" stroke-width="14">${parts.map(p=>{const l=p.v/T*C,e=`<circle cx="50" cy="50" r="40" stroke="${p.c}" stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-o}"/>`;o+=l;return e}).join('')}</g><text x="50" y="54" text-anchor="middle" font-size="16" font-weight="600" fill="var(--tx)">${T}</text></svg>`;
+}
+
+/* ================= PAGES ================= */
+const PAGES={after:{}};
+
+PAGES.dash=()=>{
+  const n=SUP.length,ap=SUP.filter(s=>s.status==='Approved').length,pe=SUP.filter(s=>s.status==='Pending').length,hi=SUP.filter(s=>rk(s).band==='High').length;
+  const cnt=b=>SUP.filter(s=>rk(s).band===b).length;
+  const kp=(l,v,i,t)=>`<div class="card kpi s3"><div class="row sb"><span>${l}</span><span class="t-ac">${ic(i).replace('<svg','<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"')}</span></div><b>${v}</b><i>${t}</i></div>`;
+  const perf=CATS.map(c=>{const a=SUP.filter(s=>s.cat===c);return`<div class="row" style="margin:7px 0"><span style="width:110px" class="mut">${c}</span><div class="bar" title="Delivery"><i style="width:${avg(a.map(s=>s.delivery))}%"></i></div><b style="width:34px">${avg(a.map(s=>s.delivery))}%</b><div class="bar" title="Quality"><i style="width:${avg(a.map(s=>s.quality))}%;background:var(--ac)"></i></div><b style="width:34px">${avg(a.map(s=>s.quality))}%</b></div>`}).join('');
+  const stc=['Approved','Pending','Docs Requested','Rejected'].map(k=>[k,SUP.filter(s=>s.status===k).length]);
+  return`<div class="bento">
+    ${kp('Total suppliers',n,'sup','Across '+CATS.length+' categories')}
+    ${kp('Approved suppliers',ap,'ap',Math.round(ap/(n||1)*100)+'% of total')}
+    ${kp('Pending suppliers',pe,'doc','Awaiting decision')}
+    ${kp('High-risk suppliers',hi,'rk',Math.round(hi/(n||1)*100)+'% of total')}
+    <div class="card s5"><h3>Risk distribution</h3><div class="row" style="gap:20px;flex-wrap:wrap">${donut([{v:cnt('Low'),c:'var(--low)'},{v:cnt('Medium'),c:'var(--med)'},{v:cnt('High'),c:'var(--high)'}])}<div>${['Low','Medium','High'].map(b=>`<div style="margin:6px 0">${rchip(b)} <b>${cnt(b)}</b></div>`).join('')}</div></div></div>
+    <div class="card s7"><h3>Supplier performance by category</h3><div class="row mut" style="gap:14px"><span>Delivery reliability</span><span class="t-ac">Quality performance (gold)</span></div>${perf}</div>
+    <div class="card s4"><h3>Approval overview</h3>${stc.map(([k,v])=>`<div class="row" style="margin:7px 0"><span style="width:110px">${k}</span><div class="bar"><i style="width:${v/(n||1)*100}%;background:var(--${ST[k]==='n'?'tx2':ST[k]})"></i></div><b>${v}</b></div>`).join('')}</div>
+    <div class="card s4"><h3>Pending approvals</h3>${SUP.filter(s=>s.status==='Pending').slice(0,6).map(s=>`<div class="li"><a href="#" onclick="go('approvals',${s.id});return false" style="color:var(--tx)">${esc(s.name)}</a>${rchip(rk(s).band)}</div>`).join('')||'<p class="mut">No pending suppliers.</p>'}</div>
+    <div class="card s4 alert"><h3 class="t-high">⚠ High-risk alerts</h3>${SUP.filter(s=>rk(s).band==='High'&&s.status!=='Rejected').sort((a,b)=>rk(b).score-rk(a).score).slice(0,5).map(s=>`<div class="li"><div><a href="#" onclick="go('analysis',${s.id});return false" style="color:var(--tx)">${esc(s.name)}</a><div class="mut">${rk(s).F[0]?rk(s).F[0].n:''}</div></div><b class="t-high">${rk(s).score}</b></div>`).join('')}</div>
+    <div class="card s12"><h3>Recent activity</h3><ul class="tl">${LOG.slice(0,6).map(l=>`<li class="dn"><b>${esc(l.who)}</b> ${esc(l.txt)} <span class="mut">${esc(l.t)}</span></li>`).join('')||'<li>No activity yet.</li>'}</ul></div>
+  </div>`;
+};
+
+function filt(){
+  const q=S.q.toLowerCase(),f=S.f;
+  let a=SUP.filter(s=>(!q||(s.name+s.reg+s.loc+s.cat).toLowerCase().includes(q))&&(!f.cat||s.cat===f.cat)&&(!f.risk||rk(s).band===f.risk)&&(!f.st||s.status===f.st)&&(!f.loc||s.loc===f.loc)&&(!f.doc||(f.doc==='Complete'?DK.every(([k])=>s.docs[k].st==='Verified'):DK.some(([k])=>s.docs[k].st!=='Verified'))));
+  const k=S.sort[0],v=x=>k==='risk'?rk(x).score:x[k];
+  a.sort((x,y)=>(v(x)>v(y)?1:-1)*S.sort[1]);
+  return a;
+}
+function tbl(){
+  const a=filt(),pp=12,pc=Math.max(1,Math.ceil(a.length/pp));S.pn=Math.min(S.pn,pc);
+  const H=[['id','ID'],['name','Supplier'],['cat','Category'],['loc','Location'],['risk','Risk'],['status','Approval'],['x','Documents']];
+  return`<div class="tw"><table><thead><tr>${H.map(([k,l])=>`<th onclick="${k==='x'?'':`S.sort=['${k}',S.sort[0]==='${k}'?-S.sort[1]:1];refT()`}">${l}${S.sort[0]===k?(S.sort[1]>0?' ↑':' ↓'):''}</th>`).join('')}<th>Actions</th></tr></thead><tbody>${a.slice((S.pn-1)*pp,S.pn*pp).map(s=>{
+    const miss=DK.filter(([k])=>['Missing','Expired','Rejected'].includes(s.docs[k].st)).length;
+    return`<tr><td>${s.id}</td><td><b>${esc(s.name)}</b></td><td>${s.cat}</td><td>${s.loc}</td><td>${rchip(rk(s).band)} <span class="mut">${rk(s).score}</span></td><td>${schip(s.status)}</td><td>${miss?`<span class="chip t-high">⚠ ${miss} issue${miss>1?'s':''}</span>`:'<span class="chip t-low">✓ Complete</span>'}</td><td><button class="btn sm" onclick="go('analysis',${s.id})">Analyse</button> <button class="btn sm" onclick="go('assess',${s.id})">Assess</button></td></tr>`;
+  }).join('')||'<tr><td colspan="8" class="mut">No suppliers match these filters. Clear a filter to see more.</td></tr>'}</tbody></table></div>
+  <div class="row sb" style="margin-top:10px"><span class="mut">${a.length} suppliers</span><div class="row"><button class="btn sm" ${S.pn<2?'disabled':''} onclick="S.pn--;refT()">Previous</button><span class="mut">Page ${S.pn} of ${pc}</span><button class="btn sm" ${S.pn>=pc?'disabled':''} onclick="S.pn++;refT()">Next</button></div></div>`;
+}
+function refT(){const el=document.getElementById('tbl');if(el)el.innerHTML=tbl();}
+PAGES.suppliers=()=>{
+  const o=(k,arr,l)=>`<select aria-label="${l}" onchange="S.f.${k}=this.value;S.pn=1;refT()"><option value="">${l}</option>${arr.map(x=>`<option ${S.f[k]===x?'selected':''}>${x}</option>`).join('')}</select>`;
+  return`<div class="tb"><input style="max-width:220px" placeholder="Search name, reg. no, location" value="${esc(S.q)}" onchange="S.q=this.value;S.pn=1;refT()" aria-label="Search suppliers">${o('cat',CATS,'Category')}${o('risk',['Low','Medium','High'],'Risk level')}${o('st',['Approved','Pending','Rejected','Docs Requested'],'Approval status')}${o('doc',['Complete','Incomplete'],'Document status')}${o('loc',LOCS,'Location')}<button class="btn" onclick="S.f={cat:'',risk:'',st:'',doc:'',loc:''};S.q='';S.pn=1;render()">Clear</button><button class="btn p" onclick="S.reg={};S.step=0;go('register')">Register supplier</button></div><div id="tbl">${tbl()}</div>`;
+};
+
+function rkBlock(r){
+  return`<div class="row sb"><b style="font-size:26px" class="t-${TN[r.band]}">${r.score}<span class="mut" style="font-size:13px">/100</span></b>${rchip(r.band)}</div>${r.hard?'<p class="err">Hard flag: a mandatory document is missing, expired or rejected, so the classification is High regardless of score.</p>':''}${r.F.map(f=>`<div class="li"><span>${f.n}</span><b class="t-high">+${f.p}</b></div>`).join('')}${r.P.map(f=>`<div class="li"><span>${f.n}</span><b class="t-low">✓</b></div>`).join('')}`;
+}
+
+PAGES.assess=()=>{
+  const s=sel(),sl=(id,l,v,m)=>`<div style="margin-bottom:14px"><div class="row sb"><label>${l}</label><b id="v_${id}">${v}</b></div><input type="range" id="a_${id}" min="0" max="${m}" value="${v}" oninput="pv()" aria-label="${l}"></div>`;
+  return`${picker()}<div class="g2"><div class="card"><h3>Assessment inputs</h3>${sl('delivery','Delivery performance (on-time %)',s.delivery,100)}${sl('quality','Quality rating (0-100)',s.quality,100)}${sl('complaints','Quality complaints (count)',s.complaints,10)}${sl('fin','Financial stability (0-100)',s.fin,100)}${sl('comp','Compliance status (0-100)',s.comp,100)}<p class="mut" style="margin-bottom:10px">The final score is calculated by the risk engine and cannot be edited by hand.</p><button class="btn p" onclick="saveA()">Save assessment</button></div><div class="card"><h3>Live assessment preview</h3><div id="pv"></div></div></div>`;
+};
+PAGES.after.assess=()=>pv();
+function pv(){
+  const s=sel(),t={...s};
+  ['delivery','quality','complaints','fin','comp'].forEach(k=>{const e=document.getElementById('a_'+k);if(e){t[k]=+e.value;document.getElementById('v_'+k).textContent=e.value;}});
+  const out=document.getElementById('pv');
+  if(out)out.innerHTML=rkBlock(riskOf(t));
+}
+async function saveA(){
+  const s=sel();
+  const payload={};
+  ['delivery','quality','complaints','fin','comp'].forEach(k=>payload[k]=+document.getElementById('a_'+k).value);
+  try{
+    if(S.mode==='sqlite'){
+      const res=await api(`/api/suppliers/${s.id}/assess`,{method:'PUT',body:JSON.stringify(payload)});
+      Object.assign(s,res.supplier);delete s._r;
+      LOG.unshift({t:TODAY+' '+new Date().toTimeString().slice(0,5),who:S.user.name,txt:'assessed '+s.name});
+    }else{
+      Object.assign(s,payload);s.assessed=true;delete s._r;
+      const r=rk(s);
+      s.trend=s.trend||[];
+      s.trend.push({score:r.score,band:r.band,event:'Assessment updated by '+S.user.name,at:TODAY+' '+new Date().toTimeString().slice(0,5)});
+      localLog(S.user.name,'assessed '+s.name);
+    }
+    toast('Assessment saved. Risk: '+rk(s).band+' ('+rk(s).score+')');
+    render();
+  }catch(e){toast(e.message,true);}
+}
+
+/* ================= DOCUMENT VERIFICATION & REAL FILE STORAGE ================= */
+PAGES.docs=()=>{
+  const s=sel();
+  return`${picker()}<div class="card"><h3>Required documents for ${esc(s.name)}</h3>
+    <p class="mut" style="margin-bottom:12px">Files uploaded here are stored persistently (${S.mode==='sqlite'?'server disk storage':'browser IndexedDB'}) and can be previewed or downloaded.</p>
+    ${DK.map(([k,n])=>{
+      const d=s.docs[k];
+      return`<div class="li" style="flex-wrap:wrap">
+        <div style="min-width:220px">
+          <b>${n}</b>
+          <div class="mut">File: <b>${esc(d.fileName||'None')}</b> ${d.fileSize?`(${Math.max(1,Math.round(d.fileSize/1024))} KB)`:''}</div>
+          <div class="mut">Uploaded ${d.up||'never'} · Expires ${d.exp||'n/a'}</div>
+        </div>
+        ${dchip(d.st)}
+        <div class="row" style="flex-wrap:wrap">
+          <input type="file" style="max-width:200px" aria-label="Upload ${n}" onchange="upl('${k}',this)">
+          <select style="width:140px" aria-label="Verification status" onchange="setD('${k}',this.value)">${DS.map(x=>`<option ${x===d.st?'selected':''}>${x}</option>`).join('')}</select>
+          <button class="btn sm" onclick="previewDoc('${k}')">Preview</button>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+};
+
+async function setD(k,v){
+  const s=sel();
+  try{
+    if(S.mode==='sqlite'){
+      const res=await api(`/api/suppliers/${s.id}/documents/${k}/status`,{method:'PUT',body:JSON.stringify({status:v})});
+      Object.assign(s,res.supplier);delete s._r;
+      LOG.unshift({t:TODAY+' '+new Date().toTimeString().slice(0,5),who:S.user.name,txt:'updated '+k.toUpperCase()+' to '+v+' for '+s.name});
+    }else{
+      s.docs[k].st=v;
+      if(v==='Verified'&&!s.docs[k].exp)s.docs[k].exp='2028-12-15';
+      delete s._r;
+      const r=rk(s);
+      s.trend=s.trend||[];
+      s.trend.push({score:r.score,band:r.band,event:k.toUpperCase()+' marked '+v,at:TODAY+' '+new Date().toTimeString().slice(0,5)});
+      localLog(S.user.name,'updated '+k.toUpperCase()+' to '+v+' for '+s.name);
+    }
+    toast('Document marked '+v);
+    render();
+  }catch(e){toast(e.message,true);}
+}
+
+function upl(k,inputEl){
+  const file=inputEl.files[0];
+  if(!file)return;
+  const s=sel();
+  const reader=new FileReader();
+  reader.onload=async()=>{
+    const dataUrl=reader.result;
+    try{
+      if(S.mode==='sqlite'){
+        const res=await api(`/api/suppliers/${s.id}/documents/${k}/upload`,{
+          method:'POST',
+          body:JSON.stringify({fileName:file.name,mimeType:file.type||'application/octet-stream',fileData:dataUrl})
+        });
+        Object.assign(s,res.supplier);delete s._r;
+        LOG.unshift({t:TODAY+' '+new Date().toTimeString().slice(0,5),who:S.user.name,txt:'uploaded '+file.name+' for '+s.name});
+      }else{
+        await idbSaveFile(`${s.id}:${k}`,{name:file.name,type:file.type,size:file.size,dataUrl});
+        s.docs[k]={st:'Submitted',up:TODAY,exp:'2028-12-15',fileName:file.name,mimeType:file.type,fileSize:file.size,hasFile:true};
+        delete s._r;
+        const r=rk(s);
+        s.trend=s.trend||[];
+        s.trend.push({score:r.score,band:r.band,event:'Uploaded '+k.toUpperCase()+' ('+file.name+')',at:TODAY+' '+new Date().toTimeString().slice(0,5)});
+        localLog(S.user.name,'uploaded '+file.name+' for '+s.name);
+      }
+      toast('Stored file: '+file.name);
+      render();
+    }catch(e){toast(e.message,true);}
+  };
+  reader.readAsDataURL(file);
+}
+
+async function previewDoc(k){
+  const s=sel(),d=s.docs[k],title=DK.find(x=>x[0]===k)[1];
+  let viewerHtml='';
+  let dlHref='';
+  if(S.mode==='sqlite'){
+    const url=`/api/suppliers/${s.id}/documents/${k}/file`;
+    dlHref=url+'?download=1';
+    if(d.hasFile&&(d.mimeType||'').startsWith('image/')){
+      viewerHtml=`<img src="${url}" alt="${esc(d.fileName)}" style="max-width:100%;max-height:65vh;border-radius:8px;border:1px solid var(--bd)">`;
+    }else{
+      viewerHtml=`<iframe src="${url}" style="width:100%;height:62vh;border:1px solid var(--bd);border-radius:8px;background:#fff"></iframe>`;
+    }
+  }else{
+    const stored=await idbGetFile(`${s.id}:${k}`);
+    if(stored){
+      dlHref=stored.dataUrl;
+      if((stored.type||'').startsWith('image/')){
+        viewerHtml=`<img src="${stored.dataUrl}" alt="${esc(stored.name)}" style="max-width:100%;max-height:65vh;border-radius:8px">`;
+      }else{
+        viewerHtml=`<iframe src="${stored.dataUrl}" style="width:100%;height:62vh;border:1px solid var(--bd);border-radius:8px;background:#fff"></iframe>`;
+      }
+    }else{
+      viewerHtml=`<div class="card" style="background:var(--el)"><h4>Digital Verification Record</h4><p class="mut">Supplier: ${esc(s.name)} (${esc(s.reg)})</p><p class="mut">Document: ${title} · File: ${esc(d.fileName||'None')}</p><p class="mut">Status: ${d.st} · Uploaded: ${d.up||'N/A'}</p></div>`;
+    }
+  }
+  document.getElementById('mo').innerHTML=`<div class="ov" onclick="if(event.target===this)this.remove()"><div class="md lg-md" role="dialog" aria-label="Document preview">
+    <div class="row sb" style="margin-bottom:12px">
+      <div><h3>${title} — ${esc(s.name)}</h3><div class="mut">File: ${esc(d.fileName||'Seeded Record')} · Status: ${d.st}</div></div>
+      <div class="row">
+        ${dlHref?`<a class="btn sm" href="${dlHref}" download="${esc(d.fileName||'document')}">Download</a>`:''}
+        <button class="btn sm" onclick="document.getElementById('mo').innerHTML=''">Close</button>
+      </div>
+    </div>
+    ${viewerHtml}
+  </div></div>`;
+}
+
+/* ================= RISK ANALYSIS WITH RICH TREND HISTORY ================= */
+function renderRiskTrendChart(trend){
+  if(!trend||!trend.length)return'<p class="mut">No historical snapshots recorded yet.</p>';
+  const W=560,H=150,pad=24;
+  const pts=trend.map((pt,idx)=>{
+    const x=trend.length===1?W/2:pad+(idx/(trend.length-1))*(W-pad*2);
+    const y=H-pad-(clamp(pt.score,0,100)/100)*(H-pad*2);
+    return{...pt,x,y};
+  });
+  const line=pts.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ');
+  const area=line+` L${pts[pts.length-1].x.toFixed(1)},${H-pad} L${pts[0].x.toFixed(1)},${H-pad} Z`;
+  return`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:155px;overflow:visible">
+    <line x1="${pad}" y1="${H-pad-(33/100)*(H-pad*2)}" x2="${W-pad}" y2="${H-pad-(33/100)*(H-pad*2)}" stroke="var(--low)" stroke-dasharray="4 4" opacity=".4"/>
+    <line x1="${pad}" y1="${H-pad-(67/100)*(H-pad*2)}" x2="${W-pad}" y2="${H-pad-(67/100)*(H-pad*2)}" stroke="var(--high)" stroke-dasharray="4 4" opacity=".4"/>
+    <path d="${area}" fill="var(--ac)" opacity=".15"/>
+    <path d="${line}" fill="none" stroke="var(--ac)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    ${pts.map(p=>`<g>
+      <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="var(--${TN[p.band]})" stroke="var(--card)" stroke-width="2"><title>${esc(p.at)} — Score ${p.score} (${p.band}): ${esc(p.event)}</title></circle>
+      <text x="${p.x.toFixed(1)}" y="${(p.y-9).toFixed(1)}" text-anchor="middle" font-size="10" fill="var(--tx)">${p.score}</text>
+      <text x="${p.x.toFixed(1)}" y="${H-5}" text-anchor="middle" font-size="9" fill="var(--tx2)">${esc(p.at.slice(5,10))}</text>
+    </g>`).join('')}
+  </svg>`;
+}
+
+PAGES.analysis=()=>{
+  const s=sel(),r=rk(s),C=2*Math.PI*60,c=`var(--${TN[r.band]})`;
+  const trend=s.trend||[];
+  return`${picker()}
+  <div class="glassbg g2">
+    <div class="glass">
+      <div class="row sb"><b style="font-size:16px">${esc(s.name)}</b>${ic('rk').replace('<svg','<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" class="t-ac"')}</div>
+      <div class="row" style="gap:20px;margin-top:10px;flex-wrap:wrap">
+        <div style="position:relative">
+          <svg class="gauge" viewBox="0 0 150 150"><circle cx="75" cy="75" r="60" stroke="var(--bd)"/><circle id="gc" cx="75" cy="75" r="60" stroke="${c}" stroke-dasharray="${C}" stroke-dashoffset="${C}" style="transition:stroke-dashoffset .8s"/></svg>
+          <div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center"><div><b style="font-size:38px">${r.score}</b><div class="mut">out of 100</div></div></div>
+        </div>
+        <div>
+          ${rchip(r.band)}
+          <p class="mut" style="margin-top:8px">${r.hard?'Hard flag applied':'Classified by score band'}</p>
+          <p class="mut">${trend.length} risk snapshots · ${s.hist.length} approval record(s)</p>
+        </div>
+      </div>
+    </div>
+    <div class="glass">
+      <h3>Why this supplier received this rating</h3>
+      ${r.F.length?r.F.map(f=>`<div class="fx"><div class="row sb"><b>${f.n}</b><b class="t-high">+${f.p} points</b></div><p>${f.w}</p><em>Recommended: ${f.a}</em></div>`).join(''):'<p class="mut">No risk factors found.</p>'}
+      <h3 class="t-low" style="margin-top:14px">Positive performance factors</h3>
+      ${r.P.map(f=>`<div class="fx"><b class="t-low">✓ ${f.n}</b><p>${f.w}</p></div>`).join('')}
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <div class="row sb" style="margin-bottom:8px"><h3>Risk score trend history</h3><span class="mut">Low &lt; 34 · Medium 34–66 · High ≥ 67</span></div>
+    ${renderRiskTrendChart(trend)}
+    <div style="margin-top:8px">${trend.slice().reverse().slice(0,5).map(t=>`<div class="li"><span><b>${t.score}/100</b> ${rchip(t.band)} — ${esc(t.event)}</span><span class="mut">${esc(t.at)}</span></div>`).join('')}</div>
+  </div>`;
+};
+PAGES.after.analysis=()=>setTimeout(()=>{const g=document.getElementById('gc');if(g)g.style.strokeDashoffset=2*Math.PI*60*(1-rk(sel()).score/100)},30);
+
+/* ================= APPROVALS ================= */
+PAGES.approvals=()=>{
+  const s=sel(),r=rk(s),ds=DK.map(([k])=>s.docs[k].st),stp=[['Supplier registered',1],['Documents submitted',!ds.includes('Missing')],['Documents verified',ds.every(x=>x==='Verified')],['Risk assessment completed',s.assessed],['Approval decision',['Approved','Rejected'].includes(s.status)]];
+  return`${picker()}<div class="g2"><div class="card"><div class="row sb"><b>${esc(s.name)}</b><div>${rchip(r.band)} ${schip(s.status)}</div></div><p class="mut" style="margin:4px 0 14px">Risk classification and approval status are tracked separately.</p><ul class="tl">${stp.map(([l,d])=>`<li class="${d?'dn':''}">${d?'✓':'○'} ${l}</li>`).join('')}</ul><div class="row" style="flex-wrap:wrap"><button class="btn p" onclick="decide('Approved')">Approve supplier</button><button class="btn d" onclick="decide('Rejected')">Reject supplier</button><button class="btn" onclick="decide('Docs Requested')">Request additional documents</button></div></div><div class="card"><h3>Decision history</h3>${s.hist.slice().reverse().map(h=>`<div class="li" style="display:block"><b>${esc(h.d)}</b> by ${esc(h.by)}<div class="mut">${esc(h.t)} · ${esc(h.rem||'No remarks')}</div></div>`).join('')||'<p class="mut">No decisions recorded yet.</p>'}</div></div>`;
+};
+function decide(d){
+  const s=sel(),hi=rk(s).band==='High';
+  document.getElementById('mo').innerHTML=`<div class="ov"><div class="md" role="dialog" aria-label="Confirm decision"><h3 style="margin-bottom:6px">${d==='Approved'?'Approve':d==='Rejected'?'Reject':'Request documents from'} ${esc(s.name)}?</h3>${hi?'<p class="err" style="margin-bottom:8px">This is a High-risk supplier. Remarks are required.</p>':''}<label>Decision remarks${hi?' (required)':''}</label><textarea id="rem" rows="3"></textarea><div id="re" class="err"></div><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" onclick="document.getElementById('mo').innerHTML=''">Cancel</button><button class="btn p" onclick="conf('${d}')">Confirm</button></div></div></div>`;
+}
+async function conf(d){
+  const s=sel(),rem=document.getElementById('rem').value.trim();
+  if(rk(s).band==='High'&&!rem){document.getElementById('re').textContent='Enter remarks to record a decision on a high-risk supplier.';return;}
+  try{
+    if(S.mode==='sqlite'){
+      const res=await api(`/api/suppliers/${s.id}/decisions`,{method:'POST',body:JSON.stringify({decision:d,remarks:rem})});
+      Object.assign(s,res.supplier);delete s._r;
+      LOG.unshift({t:TODAY+' '+new Date().toTimeString().slice(0,5),who:S.user.name,txt:d.toLowerCase()+' '+s.name});
+    }else{
+      s.status=d;
+      const nowStr=TODAY+' '+new Date().toTimeString().slice(0,5);
+      s.hist.push({d,by:S.user.name,t:nowStr,rem});
+      s.trend=s.trend||[];
+      s.trend.push({score:rk(s).score,band:rk(s).band,event:'Decision: '+d,at:nowStr});
+      localLog(S.user.name,d.toLowerCase()+' '+s.name);
+    }
+    document.getElementById('mo').innerHTML='';
+    toast('Decision recorded: '+d);
+    render();
+  }catch(e){document.getElementById('re').textContent=e.message;}
+}
+
+/* ================= 5-STEP REGISTRATION WIZARD ================= */
+PAGES.register=()=>{
+  const T=['Business information','Contact information','Business details','Document submission','Review and submit'],r=S.reg,i=S.step;
+  const f=(k,l,ph,t='text')=>`<div><label>${l} *</label><input type="${t}" value="${esc(r[k]||'')}" placeholder="${ph||''}" oninput="S.reg.${k}=this.value" aria-label="${l}"></div>`;
+  const sl=(k,l,a)=>`<div><label>${l} *</label><select onchange="S.reg.${k}=this.value"><option value="">Select</option>${a.map(x=>`<option ${r[k]===x?'selected':''}>${x}</option>`).join('')}</select></div>`;
+  const body=[
+    `<div class="g2">${f('name','Supplier name')}${f('regno','Registration number','e.g. U12345MH2015PTC123456')}${sl('cat','Business category',CATS)}${sl('loc','Location',LOCS)}</div>`,
+    `<div class="g2">${f('person','Contact person')}${f('email','Email','name@company.com','email')}${f('phone','Phone','+91')}${f('addr','Address')}</div>`,
+    `<div class="g2">${f('years','Years in business','','number')}${f('emp','Number of employees','','number')}</div><label style="margin-top:12px">Description</label><textarea rows="3" oninput="S.reg.desc=this.value">${esc(r.desc||'')}</textarea>`,
+    DK.map(([k,n])=>`<label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" style="width:auto" ${r['d'+k]?'checked':''} onchange="S.reg.d${k}=this.checked"> ${n} submitted</label>`).join('<br>')+'<p class="mut" style="margin-top:8px">Missing documents are recorded as Missing and raise the supplier risk.</p>',
+    `<div class="li"><span>Name</span><b>${esc(r.name)}</b></div><div class="li"><span>Registration no.</span><b>${esc(r.regno)}</b></div><div class="li"><span>Category / Location</span><b>${esc(r.cat)} / ${esc(r.loc)}</b></div><div class="li"><span>Contact</span><b>${esc(r.person)}, ${esc(r.email)}</b></div>`
+  ][i];
+  return`<div class="card" style="max-width:760px"><div class="stp">${T.map((t,j)=>`<div class="${j===i?'on':j<i?'dn':''}">${j+1}. ${t}</div>`).join('')}</div><h3>${T[i]}</h3>${body}<div id="rerr" class="err"></div><div class="row sb" style="margin-top:18px"><button class="btn" ${i?'':'disabled'} onclick="S.step--;triggerSlideVehicle('Step '+(S.step+1));render()">Previous</button><div class="row"><button class="btn" onclick="toast('Draft saved')">Save and continue later</button>${i<4?`<button class="btn p" onclick="nx()">Next</button>`:`<button class="btn p" onclick="subm()">Submit registration</button>`}</div></div></div>`;
+};
+function nx(){
+  const r=S.reg,need=[['name','regno','cat','loc'],['person','email','phone'],['years','emp'],[]][S.step],m=need.filter(k=>!r[k]);
+  let e=m.length?'Complete the required fields: '+m.join(', ')+'.':'';
+  if(!e&&S.step===1&&!/^\S+@\S+\.\S+$/.test(r.email))e='Enter a valid email address.';
+  if(e){document.getElementById('rerr').textContent=e;return;}
+  S.step++;triggerSlideVehicle('Step '+(S.step+1));render();
+}
+async function subm(){
+  const r=S.reg;
+  try{
+    let newSup;
+    if(S.mode==='sqlite'){
+      const res=await api('/api/suppliers',{method:'POST',body:JSON.stringify(r)});
+      newSup=res.supplier;
+      SUP.push(newSup);
+      LOG.unshift({t:TODAY+' '+new Date().toTimeString().slice(0,5),who:S.user.name,txt:'registered '+newSup.name});
+    }else{
+      const docs={};
+      DK.forEach(([k])=>docs[k]=r['d'+k]?{st:'Submitted',up:TODAY,exp:'2028-12-15',fileName:''}:{st:'Missing',up:'',exp:'',fileName:''});
+      newSup={id:SUP.length+1,name:r.name,reg:r.regno,cat:r.cat,loc:r.loc,email:r.email,person:r.person,phone:r.phone,addr:r.addr,docs,delivery:50,quality:50,complaints:0,fin:50,comp:50,assessed:false,status:'Pending',hist:[],trend:[{score:riskOf({delivery:50,quality:50,complaints:0,fin:50,comp:50,docs}).score,band:'High',event:'Supplier registered',at:TODAY}]};
+      SUP.push(newSup);
+      localLog(S.user.name,'registered '+newSup.name);
+    }
+    S.sel=newSup.id;S.reg={};S.step=0;
+    toast('Supplier registered. Complete the assessment next.');
+    go('assess');
+  }catch(e){toast(e.message,true);}
+}
+
+/* ================= FULL REPORTS & ANALYTICS ================= */
+PAGES.reports=()=>{
+  const n=SUP.length||1;
+  const avgRisk=avg(SUP.map(s=>rk(s).score));
+  const avgDel=avg(SUP.map(s=>s.delivery));
+  const fullCompliance=SUP.filter(s=>DK.every(([k])=>s.docs[k].st==='Verified')).length;
+  const highCnt=SUP.filter(s=>rk(s).band==='High').length;
+
+  // Portfolio monthly risk trend aggregated from suppliers' trend arrays
+  const ptCount=6;
+  const labels=['Jul','Aug','Sep','Oct','Nov','Dec'];
+  const portfolioPts=labels.map((lb,idx)=>{
+    const vals=SUP.map(s=>s.trend&&s.trend[idx]?s.trend[idx].score:rk(s).score);
+    return{label:lb,score:avg(vals)};
+  });
+  const W=520,H=140,pad=24;
+  const svgPts=portfolioPts.map((p,i)=>({
+    ...p,
+    x:pad+(i/(portfolioPts.length-1))*(W-pad*2),
+    y:H-pad-(p.score/100)*(H-pad*2)
+  }));
+  const pathLine=svgPts.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ');
+  const docBreakdown=DK.map(([k,label])=>{
+    const v=SUP.filter(s=>s.docs[k].st==='Verified').length;
+    const rev=SUP.filter(s=>['Submitted','Under Review'].includes(s.docs[k].st)).length;
+    const bad=SUP.filter(s=>['Missing','Expired','Rejected'].includes(s.docs[k].st)).length;
+    return`<div class="li" style="display:block">
+      <div class="row sb"><b>${label}</b><span class="mut">${v} verified · ${rev} pending · <span class="t-high">${bad} flagged</span></span></div>
+      <div class="bar" style="margin-top:6px"><i style="width:${Math.round(v/n*100)}%"></i></div>
+    </div>`;
+  }).join('');
+
+  return`<div class="row sb" style="margin-bottom:14px;flex-wrap:wrap">
+    <div><h3 style="margin:0">Executive Portfolio Analytics</h3><span class="mut">Live aggregations across ${SUP.length} suppliers</span></div>
+    <div class="row">
+      <button class="btn" onclick="exportSuppliersCSV()">⬇ Export CSV Report</button>
+      <button class="btn p" onclick="window.print()">Print Executive Summary</button>
+    </div>
+  </div>
+  <div class="bento">
+    <div class="card kpi s3"><span>Portfolio Avg Risk</span><b>${avgRisk}</b><i>Out of 100</i></div>
+    <div class="card kpi s3"><span>Full Doc Compliance</span><b class="t-low">${Math.round(fullCompliance/n*100)}%</b><i>${fullCompliance} fully verified</i></div>
+    <div class="card kpi s3"><span>Avg On-Time Delivery</span><b>${avgDel}%</b><i>Target ≥ 90%</i></div>
+    <div class="card kpi s3"><span>High-Risk Exposure</span><b class="t-high">${Math.round(highCnt/n*100)}%</b><i>${highCnt} suppliers flagged</i></div>
+
+    <div class="card s7">
+      <h3>6-Month Portfolio Risk Trend</h3>
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:150px">
+        <path d="${pathLine} L${svgPts[svgPts.length-1].x},${H-pad} L${svgPts[0].x},${H-pad} Z" fill="var(--ac)" opacity=".15"/>
+        <path d="${pathLine}" fill="none" stroke="var(--ac)" stroke-width="2.6"/>
+        ${svgPts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="var(--ac)" stroke="var(--card)" stroke-width="2"/><text x="${p.x}" y="${p.y-9}" text-anchor="middle" font-size="10" fill="var(--tx)">${p.score}</text><text x="${p.x}" y="${H-5}" text-anchor="middle" font-size="10" fill="var(--tx2)">${p.label}</text>`).join('')}
+      </svg>
+    </div>
+
+    <div class="card s5">
+      <h3>Document Compliance Breakdown</h3>
+      ${docBreakdown}
+    </div>
+
+    ${CATS.map(c=>{
+      const a=SUP.filter(s=>s.cat===c);
+      return`<div class="card s4">
+        <div class="row sb"><h3>${c}</h3><button class="btn sm" onclick="S.f.cat='${c}';S.pn=1;go('suppliers')">View →</button></div>
+        <div class="li"><span>Suppliers</span><b>${a.length}</b></div>
+        <div class="li"><span>Avg risk score</span><b>${avg(a.map(s=>rk(s).score))}</b></div>
+        <div class="li"><span>Avg delivery / quality</span><b>${avg(a.map(s=>s.delivery))}% / ${avg(a.map(s=>s.quality))}</b></div>
+        <div class="li"><span>High risk</span><b class="t-high">${a.filter(s=>rk(s).band==='High').length}</b></div>
+      </div>`;
+    }).join('')}
+  </div>`;
+};
+
+function exportSuppliersCSV(){
+  const rows=[['ID','Name','RegNo','Category','Location','Delivery','Quality','Complaints','Financial','Compliance','RiskScore','RiskBand','ApprovalStatus']];
+  SUP.forEach(s=>{
+    const r=rk(s);
+    rows.push([s.id,`"${s.name}"`,s.reg,s.cat,s.loc,s.delivery,s.quality,s.complaints,s.fin,s.comp,r.score,r.band,s.status]);
+  });
+  const blob=new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='supplier-intelligence-report.csv';
+  a.click();
+  toast('CSV report downloaded ('+SUP.length+' suppliers)');
+}
+
+/* ================= FULL USER MANAGEMENT (ADMIN ONLY) ================= */
+PAGES.users=()=>`
+  <div class="row sb" style="margin-bottom:14px">
+    <div><h3 style="margin:0">Team & Access Control</h3><span class="mut">Add, update roles, suspend, or remove workspace accounts</span></div>
+    <button class="btn p" onclick="openUserModal()">+ Add User</button>
+  </div>
+  <div class="tw"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Department</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+  ${USERS.map(u=>`<tr>
+    <td><b>${esc(u.name)}</b></td>
+    <td>${esc(u.email)}</td>
+    <td><span class="chip t-ac">${esc(u.role)}</span></td>
+    <td>${esc(u.department||'Procurement')}</td>
+    <td><span class="chip ${u.status==='Active'?'t-low':'t-high'}">${u.status==='Active'?'✓ Active':'✕ Suspended'}</span></td>
+    <td>
+      <button class="btn sm" onclick="openUserModal(${u.id})">Edit</button>
+      <button class="btn sm" onclick="toggleUserStatus(${u.id})">${u.status==='Active'?'Suspend':'Activate'}</button>
+      ${u.id!==S.user.id?`<button class="btn sm d" onclick="deleteUser(${u.id})">Remove</button>`:''}
+    </td>
+  </tr>`).join('')}
+  </tbody></table></div>`;
+
+function openUserModal(uid){
+  const u=uid?USERS.find(x=>x.id===uid):null;
+  document.getElementById('mo').innerHTML=`<div class="ov"><div class="md" role="dialog">
+    <h3 style="margin-bottom:12px">${u?'Edit User':'Create New User'}</h3>
+    <div style="margin-bottom:10px"><label>Full Name</label><input id="u_name" value="${esc(u?u.name:'')}"></div>
+    <div style="margin-bottom:10px"><label>Email</label><input id="u_email" type="email" value="${esc(u?u.email:'')}" ${u?'disabled':''}></div>
+    <div class="g2" style="margin-bottom:10px">
+      <div><label>Role</label><select id="u_role">${['manager','admin','auditor'].map(r=>`<option value="${r}" ${u&&u.role===r?'selected':''}>${r}</option>`).join('')}</select></div>
+      <div><label>Department</label><input id="u_dept" value="${esc(u?u.department:'Strategic Sourcing')}"></div>
+    </div>
+    <div style="margin-bottom:10px"><label>${u?'Reset Password (leave blank to keep)':'Password'}</label><input id="u_pw" type="password" placeholder="${u?'Optional':'demo1234'}"></div>
+    <div id="u_err" class="err"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px">
+      <button class="btn" onclick="document.getElementById('mo').innerHTML=''">Cancel</button>
+      <button class="btn p" onclick="saveUser(${uid||0})">Save User</button>
+    </div>
+  </div></div>`;
+}
+
+async function saveUser(uid){
+  const name=document.getElementById('u_name').value.trim();
+  const email=document.getElementById('u_email').value.trim();
+  const role=document.getElementById('u_role').value;
+  const department=document.getElementById('u_dept').value.trim();
+  const password=document.getElementById('u_pw').value;
+  if(!name||(!uid&&!email)){document.getElementById('u_err').textContent='Name and email are required.';return;}
+  try{
+    if(S.mode==='sqlite'){
+      const res=uid
+        ?await api(`/api/users/${uid}`,{method:'PUT',body:JSON.stringify({name,role,department,password})})
+        :await api('/api/users',{method:'POST',body:JSON.stringify({name,email,role,department,password:password||'demo1234'})});
+      USERS=res.users;
+      LOG.unshift({t:TODAY+' '+new Date().toTimeString().slice(0,5),who:S.user.name,txt:(uid?'updated user ':'created user ')+name});
+    }else{
+      if(uid){
+        const u=USERS.find(x=>x.id===uid);
+        if(u){u.name=name;u.role=role;u.department=department;if(password)u.password=password;}
+        localLog(S.user.name,'updated user '+name);
+      }else{
+        USERS.push({id:Date.now(),name,email,role,department,status:'Active',password:password||'demo1234',created_at:TODAY});
+        localLog(S.user.name,'created user '+name);
+      }
+    }
+    document.getElementById('mo').innerHTML='';
+    toast(uid?'User updated':'User created');
+    render();
+  }catch(e){document.getElementById('u_err').textContent=e.message;}
+}
+
+async function toggleUserStatus(uid){
+  const u=USERS.find(x=>x.id===uid);if(!u)return;
+  const next=u.status==='Active'?'Suspended':'Active';
+  try{
+    if(S.mode==='sqlite'){
+      const res=await api(`/api/users/${uid}`,{method:'PUT',body:JSON.stringify({status:next})});
+      USERS=res.users;
+    }else{u.status=next;localLog(S.user.name,'marked '+u.name+' '+next);}
+    toast(`${u.name} is now ${next}`);render();
+  }catch(e){toast(e.message,true);}
+}
+
+async function deleteUser(uid){
+  try{
+    if(S.mode==='sqlite'){
+      const res=await api(`/api/users/${uid}`,{method:'DELETE'});
+      USERS=res.users;
+    }else{
+      const u=USERS.find(x=>x.id===uid);
+      USERS=USERS.filter(x=>x.id!==uid);
+      if(u)localLog(S.user.name,'removed user '+u.name);
+    }
+    toast('User removed');render();
+  }catch(e){toast(e.message,true);}
+}
+
+PAGES.audit=()=>`<div class="tw"><table><thead><tr><th>Time</th><th>User</th><th>Event</th></tr></thead><tbody>${LOG.map(l=>`<tr><td>${esc(l.t)}</td><td><b>${esc(l.who)}</b></td><td>${esc(l.txt)}</td></tr>`).join('')}</tbody></table></div>`;
+
+PAGES.settings=()=>`<div class="g2">
+  <div class="card"><h3>Appearance</h3><p class="mut" style="margin-bottom:10px">Current theme: ${S.th}. System follows your device.</p><button class="btn" onclick="cycleTheme()">Change theme</button></div>
+  <div class="card"><h3>Database & Persistence</h3><p class="mut" style="margin-bottom:10px">Active engine: <b>${S.mode==='sqlite'?'SQLite + Server Disk Storage':'Browser LocalStorage + IndexedDB'}</b></p>${S.user.role==='admin'?`<button class="btn d" onclick="resetDemo()">Reset Seeded 200 Suppliers</button>`:'<span class="mut">Only administrators can reset seeded data.</span>'}</div>
+</div>`;
+
+async function resetDemo(){
+  try{
+    if(S.mode==='sqlite'){
+      await api('/api/admin/reset',{method:'POST'});
+      const boot=await api('/api/bootstrap',{method:'GET'});
+      SUP=boot.suppliers||[];LOG=boot.logs||[];USERS=boot.users||[];
+    }else{
+      localStorage.removeItem('auberge-riskos-db-v3');
+      localStorage.removeItem('sip-local-db-v2');
+      buildLocalSeed();
+    }
+    toast('Database re-seeded to 200 suppliers');render();
+  }catch(e){toast(e.message,true);}
+}
+
+PAGES.help=()=>`<div class="card" style="max-width:680px"><h3>How the risk score works</h3><p style="margin-bottom:10px">Scores run 0 to 100, where higher is riskier. Delivery, quality, complaints, financial stability, compliance and document status each add points. Missing, expired or rejected mandatory documents force a High classification. Complete documentation and strong performance lower the score. Bands: Low 0-33, Medium 34-66, High 67-100.</p><p class="mut">Tip: Click any headline across the platform to highlight and animate it, and watch the transit vehicle when shifting slides.</p></div>`;
+
+bootstrap();
+</script>
+</body>
+</html>
